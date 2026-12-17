@@ -86,6 +86,8 @@ npm run build
 
 ## Phase 2 — Backend, security and particle direction
 
+**Pushed implementation:** `129a91ff0e5f8fbe877a9d46231841017d6fd85e`
+
 ### Delivered
 
 - Replaced the static landing visual with the supplied DOPPLR particle poster and

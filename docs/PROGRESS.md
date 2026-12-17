@@ -314,3 +314,11 @@ The [desktop](walkthrough-desktop.png) and [phone](walkthrough-mobile.png) layou
 From the root with the study data, model, Arial fonts and FFmpeg available, run `python scripts/render_walkthrough.py ffmpeg` in the backend environment. The renderer and player share the chapter durations in `frontend/src/components/flow.json`. The original RGB example stays in color. The two maps use the new palette and the network animation is schematic. The verified model returned 80.8% for class 0. FFmpeg decoded all 750 frames at 30 fps. PyTorch issued the existing TorchScript deprecation warning.
 
 In `frontend`, `npm run lint`, `npm run build` and `npx playwright test --grep-invert "registration login profile and logout"` passed. The first blocked-video check failed when the metadata request failed before hydration. The component now checks for that earlier error and uses the stills. All 20 selected tests passed on rerun. Set `UPDATE_WALKTHROUGH_PREVIEW=1` for fresh walkthrough screenshots. The account creation test was excluded to avoid database writes.
+
+## Public frontend deployment
+
+[DOPPLR on Vercel](https://web-dopplr.vercel.app) serves the Next.js frontend only. The CLI deployment uses a clean export of the tracked frontend files. It has no Git integration configured by this deployment. The API, reports service, Atlas connection and trained weights remain separate. The demo flag replaces the login and registration forms with a link to the recorded walkthrough. Keep that flag unset for local full-stack development.
+
+To repeat, export the committed frontend with `git archive --format=zip --output=site.zip HEAD:frontend`, extract into an empty directory and link that directory to the existing web-dopplr project with `npx vercel link --project web-dopplr`. From there run `npx vercel deploy --prod --build-env NEXT_PUBLIC_DEMO_ONLY=true --build-env NEXT_PUBLIC_API_URL=/api --build-env NEXT_PUBLIC_REPORTS_URL=/reports`. The relative service paths avoid sending requests to a visitor's localhost.
+
+Frontend lint and both local desktop and mobile account tests passed with `npm run lint` and `npx playwright test tests/home.spec.ts -g "account pages"`. The hosted build compiled successfully. Public checks returned HTTP 200 for the homepage, model documentation, research and walkthrough video.

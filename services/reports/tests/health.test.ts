@@ -65,3 +65,36 @@ test("exports forward bearer credentials and escape CSV injection", async () => 
   await new Promise<void>((resolve, reject) =>
     upstream.close((error) => error ? reject(error) : resolve()));
 });
+
+test("exports paginate beyond 100 history rows", async () => {
+  const upstream = http.createServer((request, response) => {
+    const url = new URL(request.url ?? "/", "http://localhost");
+    const page = Number(url.searchParams.get("page") ?? "1");
+    const start = (page - 1) * 100;
+    const items = Array.from({ length: page === 1 ? 100 : 1 }, (_, index) => ({
+      id: `row-${start + index}`,
+      class_id: 0,
+      confidence: 0.75,
+      model_version: "custom-cnn",
+      created_at: "2026-12-17T00:00:00Z",
+    }));
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify({ items, total: 101 }));
+  });
+  await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
+  const address = upstream.address();
+  assert(address && typeof address === "object");
+  process.env.FASTAPI_URL = `http://127.0.0.1:${address.port}`;
+
+  await withApp(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/exports`, {
+      headers: { Authorization: "Bearer test-token" },
+    });
+    assert.equal(response.status, 200);
+    const csv = await response.text();
+    assert.match(csv, /row-0/);
+    assert.match(csv, /row-100/);
+  });
+  await new Promise<void>((resolve, reject) =>
+    upstream.close((error) => error ? reject(error) : resolve()));
+});

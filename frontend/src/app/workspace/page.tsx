@@ -18,6 +18,7 @@ export default function WorkspacePage() {
     scores: number[];
     model_version: string;
   } | null>(null);
+  const [saveMessage, setSaveMessage] = useState("");
 
   useEffect(() => {
     if (!localStorage.getItem("dopplr_token")) {
@@ -29,6 +30,7 @@ export default function WorkspacePage() {
 
   if (!authorized) return null;
   async function analyze(file: File) {
+    if (loading) return;
     setError("");
     setPrediction(null);
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
@@ -70,7 +72,13 @@ export default function WorkspacePage() {
         <h1>Analyze a spectrogram</h1>
         <div className="workspace-grid">
           <section className="workspace-panel" aria-label="Spectrogram input">
-            <div className="workspace-drop">
+            <div className="workspace-drop"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                const file = event.dataTransfer.files?.[0];
+                if (file) void analyze(file);
+              }}>
               {preview && <Image src={preview} alt="Selected spectrogram preview" width={420} height={220} unoptimized style={{ maxWidth:"100%", maxHeight:"220px", objectFit:"contain", marginBottom:"16px" }} />}
               <div>
                 <div style={{ fontSize: "40px", color: "var(--accent)" }} aria-hidden="true">↑</div>
@@ -105,6 +113,26 @@ export default function WorkspacePage() {
                   </div>
                 </div>
               ))}
+              <button
+                className="button button-secondary"
+                type="button"
+                style={{ marginTop:"16px" }}
+                onClick={async () => {
+                  setSaveMessage("");
+                  const token = localStorage.getItem("dopplr_token");
+                  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"}/analyses`, {
+                    method:"POST",
+                    headers:{ "Content-Type":"application/json", Authorization:`Bearer ${token}` },
+                    body:JSON.stringify({
+                      title:`Gesture ${prediction.class_id} analysis`,
+                      notes:`${(prediction.confidence * 100).toFixed(2)}% confidence`,
+                      prediction_id: null,
+                    }),
+                  });
+                  setSaveMessage(response.ok ? "Analysis saved." : "Analysis could not be saved.");
+                }}
+              >Save analysis</button>
+              {saveMessage && <p role="status">{saveMessage}</p>}
             </div>}
           </aside>
         </div>

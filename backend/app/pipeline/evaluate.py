@@ -9,6 +9,7 @@ from sklearn.metrics import (
     confusion_matrix,
     precision_recall_fscore_support,
     roc_auc_score,
+    roc_curve,
 )
 
 
@@ -34,6 +35,17 @@ def evaluate_predictions(
         multi_class="ovr",
         average="macro",
     ))
+    roc = {}
+    for index, class_id in enumerate(class_order):
+        binary_truth = (truth == class_id).astype(int)
+        fpr, tpr, thresholds = roc_curve(binary_truth, probabilities[:, index])
+        roc[str(class_id)] = {
+            "class_id": class_id,
+            "fpr": [float(value) for value in fpr],
+            "tpr": [float(value) for value in tpr],
+            "thresholds": [float(value) for value in thresholds],
+            "auc": float(roc_auc_score(binary_truth, probabilities[:, index])) if len(set(binary_truth)) > 1 else None,
+        }
     return {
         "model_version": model_version,
         "timestamp": datetime.now(timezone.utc),
@@ -56,4 +68,5 @@ def evaluate_predictions(
             }
             for index, class_id in enumerate(class_order)
         ],
+        "roc": roc,
     }

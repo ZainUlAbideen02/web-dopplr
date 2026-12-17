@@ -62,3 +62,11 @@ contrast/luminance, smoothing, median and scale operations. The active TorchScri
 artifact is verified by checksum at FastAPI lifespan startup and `/predict` uses the
 same RGB-to-feature code inside the exported predictor. Metrics are stored in the Atlas
 `metrics` and `model_versions` collections through FastAPI operations.
+
+## Phase 4 and 5 experience
+
+The Next.js App Router owns presentation and uses one bearer-token API client for
+account, dashboard, workspace, history, metrics and administration routes. FastAPI
+remains the authority for identity and ownership. Express receives only the caller
+bearer token and forwards paginated history requests to FastAPI before producing CSV.
+The frontend never receives or stores MongoDB credentials or JWT signing secrets.

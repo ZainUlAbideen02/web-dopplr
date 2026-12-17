@@ -135,6 +135,15 @@ numbers are not current model results.
 - [Workspace mobile](docs/screenshots-phase3-workspace-mobile.png)
 - [Live metrics mobile](docs/screenshots-phase3-metrics-mobile.png)
 
+## Phase 4 and 5 screenshots
+
+- [Homepage desktop](docs/screenshots-phase45-home-desktop.png)
+- [Homepage mobile](docs/screenshots-phase45-home-mobile.png)
+- [Dashboard desktop](docs/screenshots-phase45-dashboard-desktop.png)
+- [Dashboard mobile](docs/screenshots-phase45-dashboard-mobile.png)
+- [Workspace mobile](docs/screenshots-phase45-workspace-mobile.png)
+- [Metrics desktop](docs/screenshots-phase45-metrics-desktop.png)
+
 ## Reference
 
 Start with the [project plan](PROJECT_PLAN.md), [collaboration instructions](AGENTS.md),

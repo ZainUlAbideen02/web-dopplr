@@ -80,6 +80,8 @@ def rgb_bytes(contents: bytes) -> torch.Tensor:
     with Image.open(io.BytesIO(contents)) as image:
         image.verify()
     with Image.open(io.BytesIO(contents)) as image:
+        if image.width < 16 or image.height < 16 or image.width > 4096 or image.height > 4096:
+            raise ValueError("image dimensions out of bounds")
         rgb = image.convert("RGB").resize(
             IMAGE_SIZE,
             Image.Resampling.BILINEAR,

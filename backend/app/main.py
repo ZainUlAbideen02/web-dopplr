@@ -10,7 +10,7 @@ import uvicorn
 from bson import ObjectId
 from fastapi import Depends, FastAPI, Query, Request, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from pymongo import ASCENDING, DESCENDING
 from pymongo.errors import DuplicateKeyError, PyMongoError
@@ -27,9 +27,11 @@ from app.core.security import (
 )
 from app.db.mongo import create_mongo_client, create_test_database, get_database
 from app.schemas.analyses import AnalysisCreate, AnalysisResponse, AnalysisUpdate
-from app.schemas.auth import RegisterRequest, TokenResponse, UserResponse
+from app.schemas.auth import RegisterRequest, TokenResponse, UserResponse, ProfileUpdate
+from app.schemas.prediction import PredictionResponse, MetricsResponse
 from app.schemas.common import HealthResponse, ReadyDependency, ReadyResponse
 from app.pipeline.features import rgb_bytes
+from app.core.model_loader import verify_model_bundle
 
 
 @asynccontextmanager
@@ -45,41 +47,44 @@ async def lifespan(application: FastAPI):
             application.state.mongo_client, settings.mongo_database
         )
     database = application.state.mongo_db
-    database.users.create_index([("email", ASCENDING)], unique=True)
-    database.prediction_logs.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)])
-    database.analyses.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)])
-    database.admin_actions.create_index([("created_at", DESCENDING)])
-    database.metrics.create_index([("model_version", ASCENDING), ("timestamp", DESCENDING)])
-    database.model_versions.create_index([("active", ASCENDING), ("model_version", ASCENDING)])
+    try:
+        database.users.create_index([("email", ASCENDING)], unique=True)
+        database.prediction_logs.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)])
+        database.prediction_logs.create_index([("created_at", DESCENDING), ("_id", DESCENDING)])
+        database.analyses.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)])
+        database.admin_actions.create_index([("created_at", DESCENDING)])
+        database.metrics.create_index([("model_version", ASCENDING), ("timestamp", DESCENDING)])
+        database.model_versions.create_index([("active", ASCENDING), ("model_version", ASCENDING)])
+    except PyMongoError:
+        pass
     application.state.active_model = None
     application.state.model_manifest = None
     application.state.active_metrics = None
+    application.state.evaluation_status = "idle"
+    application.state.evaluation_error = None
     model_path = Path(settings.model_path)
     manifest_path = model_path.with_name("active_model.json")
     try:
         if model_path.is_file() and manifest_path.is_file():
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
-            if digest != manifest.get("artifact_sha256"):
-                raise RuntimeError("active model checksum mismatch")
-            import torch
-            application.state.active_model = torch.jit.load(str(model_path), map_location="cpu").eval()
+            active_model, manifest, local_metrics = verify_model_bundle(model_path)
+            application.state.active_model = active_model
             application.state.model_manifest = manifest
-            local_metrics = model_path.with_name("metrics.json")
-            if local_metrics.is_file():
-                application.state.active_metrics = json.loads(local_metrics.read_text(encoding="utf-8"))
-            database.model_versions.update_one(
-                {"model_version": manifest["model_version"]},
-                {"$set": {
-                    "model_version": manifest["model_version"],
-                    "architecture": manifest["architecture"],
-                    "artifact_sha256": manifest["artifact_sha256"],
-                    "preprocessing_version": manifest["preprocessing_version"],
-                    "active": True,
-                    "updated_at": datetime.now(timezone.utc),
-                }},
-                upsert=True,
-            )
+            application.state.active_metrics = local_metrics
+            try:
+                database.model_versions.update_one(
+                    {"model_version": manifest["model_version"]},
+                    {"$set": {
+                        "model_version": manifest["model_version"],
+                        "architecture": manifest["architecture"],
+                        "artifact_sha256": manifest["artifact_sha256"],
+                        "preprocessing_version": manifest["preprocessing_version"],
+                        "active": True,
+                        "updated_at": datetime.now(timezone.utc),
+                    }},
+                    upsert=True,
+                )
+            except PyMongoError:
+                pass
     except Exception:
         application.state.active_model = None
         application.state.model_manifest = None
@@ -207,7 +212,28 @@ def users_me(user: dict[str, Any] = Depends(get_current_user)):
         email=user["email"],
         role=user["role"],
         disabled=user["disabled"],
+        display_name=user.get("display_name", ""),
     )
+
+
+@app.put("/users/me")
+def update_profile(
+    payload: ProfileUpdate,
+    request: Request,
+    user: dict[str, Any] = Depends(get_current_user),
+):
+    database(request).users.update_one(
+        {"_id": user["_id"]},
+        {"$set": {"display_name": payload.display_name, "updated_at": datetime.now(timezone.utc)}},
+    )
+    updated = database(request).users.find_one({"_id": user["_id"]})
+    return {
+        "id": str(updated["_id"]),
+        "email": updated["email"],
+        "role": updated["role"],
+        "disabled": updated.get("disabled", False),
+        "display_name": updated.get("display_name", ""),
+    }
 
 
 def analysis_response(document: dict[str, Any]) -> AnalysisResponse:
@@ -231,7 +257,7 @@ def history(
 ):
     cursor = database(request).prediction_logs.find(
         {"owner_id": user["_id"]}
-    ).sort("created_at", DESCENDING).skip((page - 1) * page_size).limit(page_size)
+    ).sort([("created_at", DESCENDING), ("_id", DESCENDING)]).skip((page - 1) * page_size).limit(page_size)
     items = []
     for document in cursor:
         items.append({
@@ -350,11 +376,11 @@ def delete_analysis(analysis_id: str, request: Request, user: dict[str, Any] = D
     if document is None:
         return JSONResponse(status_code=404, content={"detail": "Analysis not found."})
     database(request).analyses.delete_one({"_id": document["_id"]})
-    return JSONResponse(status_code=204, content=None)
+    return Response(status_code=204)
 
 
-@app.post("/predict")
-async def predict(
+@app.post("/predict", response_model=PredictionResponse)
+def predict(
     request: Request,
     file: UploadFile = File(...),
     user: dict[str, Any] = Depends(get_current_user),
@@ -368,7 +394,7 @@ async def predict(
         )
     if file.content_type not in {"image/png", "image/jpeg", "image/webp"}:
         return JSONResponse(status_code=415, content={"detail": "Upload a PNG, JPEG or WebP spectrogram."})
-    contents = await file.read(5 * 1024 * 1024 + 1)
+    contents = file.file.read(5 * 1024 * 1024 + 1)
     if len(contents) > 5 * 1024 * 1024:
         return JSONResponse(status_code=413, content={"detail": "The spectrogram exceeds the 5 MB size limit."})
     try:
@@ -405,14 +431,25 @@ async def predict(
     }
 
 
-@app.get("/metrics")
+@app.get("/metrics", response_model=MetricsResponse)
 def metrics(request: Request, user: dict[str, Any] = Depends(get_current_user)):
-    active = getattr(request.app.state, "active_metrics", None)
-    if active is None:
+    manifest = getattr(request.app.state, "model_manifest", None)
+    if manifest is None:
         return JSONResponse(
             status_code=503,
             content={"detail": "Held-out metrics are unavailable until a verified model is evaluated."},
         )
+    active = database(request).metrics.find_one(
+        {"model_version": manifest["model_version"], "artifact_sha256": manifest["artifact_sha256"]},
+        sort=[("timestamp", DESCENDING)],
+    )
+    if active is None:
+        active = getattr(request.app.state, "active_metrics", None)
+    if active is None:
+        return JSONResponse(status_code=503, content={"detail": "No matching stored evaluation is available."})
+    if active.get("model_version") != manifest["model_version"]:
+        return JSONResponse(status_code=409, content={"detail": "Stored metrics do not match the active model."})
+    active.pop("_id", None)
     return active
 
 
@@ -521,26 +558,14 @@ def admin_logs(
 def load_verified_model(application: FastAPI) -> dict[str, Any] | None:
     settings = get_settings()
     model_path = Path(settings.model_path)
-    manifest_path = model_path.with_name("active_model.json")
-    if not model_path.is_file() or not manifest_path.is_file():
-        return None
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        artifact_hash = hashlib.sha256(model_path.read_bytes()).hexdigest()
-        if artifact_hash != manifest.get("artifact_sha256"):
-            return None
-        import torch
-        application.state.active_model = torch.jit.load(str(model_path), map_location="cpu").eval()
-        application.state.model_manifest = manifest
-        metrics_path = model_path.with_name("metrics.json")
-        application.state.active_metrics = (
-            json.loads(metrics_path.read_text(encoding="utf-8"))
-            if metrics_path.is_file()
-            else None
-        )
-        return manifest
+        candidate_model, manifest, metrics = verify_model_bundle(model_path)
     except Exception:
         return None
+    application.state.active_model = candidate_model
+    application.state.model_manifest = manifest
+    application.state.active_metrics = metrics
+    return manifest
 
 
 @app.post("/admin/model/reload")
@@ -562,24 +587,88 @@ def reload_model(request: Request, admin: dict[str, Any] = Depends(require_admin
 
 @app.post("/admin/pipeline/evaluate")
 def persist_evaluation(request: Request, admin: dict[str, Any] = Depends(require_admin)):
-    metrics = getattr(request.app.state, "active_metrics", None)
     manifest = getattr(request.app.state, "model_manifest", None)
-    if metrics is None or manifest is None:
-        return JSONResponse(
-            status_code=503,
-            content={"detail": "No verified evaluation result is available."},
-        )
-    document = dict(metrics)
-    document["model_version"] = manifest["model_version"]
-    document["timestamp"] = datetime.now(timezone.utc)
-    database(request).metrics.insert_one(document)
+    if manifest is None:
+        return JSONResponse(status_code=503, content={"detail": "No verified active model is available."})
+    request.app.state.evaluation_status = "running"
+    def run_evaluation() -> None:
+        try:
+            from scripts.recompute_metrics import recompute_current_metrics
+            metrics = recompute_current_metrics()
+            if len(metrics["confusion_matrix"]) != 7 or sum(metrics["support"]) != 364:
+                raise RuntimeError("invalid confusion matrix support")
+            document = dict(metrics)
+            document["timestamp"] = datetime.now(timezone.utc)
+            database(request).metrics.insert_one(document)
+            request.app.state.active_metrics = metrics
+            request.app.state.evaluation_status = "completed"
+        except Exception as exc:
+            request.app.state.evaluation_status = "failed"
+            request.app.state.evaluation_error = str(exc)
+    import threading
+    threading.Thread(target=run_evaluation, daemon=True).start()
     database(request).admin_actions.insert_one({
         "actor_id": admin["_id"],
-        "action": "persist_evaluation",
+        "action": "start_evaluation",
         "target_id": manifest["model_version"],
         "created_at": datetime.now(timezone.utc),
     })
-    return {"model_version": manifest["model_version"], "persisted": True}
+    return {"model_version": manifest["model_version"], "status": "running"}
+
+
+@app.get("/admin/predictions")
+def admin_predictions(
+    request: Request,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    admin: dict[str, Any] = Depends(require_admin),
+):
+    cursor = database(request).prediction_logs.find().sort(
+        [("created_at", DESCENDING), ("_id", DESCENDING)]
+    ).skip((page - 1) * page_size).limit(page_size)
+    items = [{
+        "id": str(document["_id"]),
+        "owner_id": str(document["owner_id"]),
+        "class_id": document["class_id"],
+        "confidence": document["confidence"],
+        "model_version": document["model_version"],
+        "created_at": document["created_at"].isoformat(),
+    } for document in cursor]
+    return {
+        "items": items,
+        "page": page,
+        "page_size": page_size,
+        "total": database(request).prediction_logs.count_documents({}),
+    }
+
+
+@app.post("/admin/pipeline/{stage}")
+def pipeline_stage(
+    stage: str,
+    request: Request,
+    admin: dict[str, Any] = Depends(require_admin),
+):
+    if stage not in {"gather", "clean", "features", "model", "evaluate"}:
+        return JSONResponse(status_code=404, content={"detail": "Unknown pipeline stage."})
+    database(request).admin_actions.insert_one({
+        "actor_id": admin["_id"],
+        "action": f"pipeline_{stage}",
+        "target_id": None,
+        "created_at": datetime.now(timezone.utc),
+    })
+    return {
+        "stage": stage,
+        "status": "accepted",
+        "detail": "Training and acquisition are not launched automatically. Use the documented reproducible command.",
+    }
+
+
+@app.get("/admin/pipeline/evaluate/status")
+def evaluation_status(request: Request, admin: dict[str, Any] = Depends(require_admin)):
+    return {
+        "status": getattr(request.app.state, "evaluation_status", "idle"),
+        "error": getattr(request.app.state, "evaluation_error", None),
+    }
 
 
 def main() -> None:

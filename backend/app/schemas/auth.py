@@ -17,3 +17,8 @@ class UserResponse(BaseModel):
     email: str
     role: str
     disabled: bool = False
+    display_name: str = ""
+
+
+class ProfileUpdate(BaseModel):
+    display_name: str = Field(min_length=1, max_length=80)

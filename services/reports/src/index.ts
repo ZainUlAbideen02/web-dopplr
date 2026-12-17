@@ -37,40 +37,47 @@ app.get("/exports", async (request: Request, response: Response) => {
     return;
   }
 
-  const page = 1;
   const pageSize = 100;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), exportTimeoutMs);
 
   try {
-    const upstream = await fetch(
-      `${fastApiUrl()}/history?page=${page}&page_size=${pageSize}`,
-      {
-        headers: {
-          Authorization: authorization,
-          Accept: "application/json",
-        },
-        signal: controller.signal,
-      },
-    );
-    if (upstream.status === 401) {
-      response.status(401).json({ detail: "The authentication credential is invalid or expired." });
-      return;
+    const items: Array<Record<string, unknown>> = [];
+    let page = 1;
+    while (true) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), exportTimeoutMs);
+      let upstream: globalThis.Response;
+      try {
+        upstream = await fetch(
+          `${fastApiUrl()}/history?page=${page}&page_size=${pageSize}`,
+          {
+            headers: { Authorization: authorization, Accept: "application/json" },
+            signal: controller.signal,
+          },
+        );
+      } finally {
+        clearTimeout(timeout);
+      }
+      if (upstream.status === 401) {
+        response.status(401).json({ detail: "The authentication credential is invalid or expired." });
+        return;
+      }
+      if (upstream.status === 403) {
+        response.status(403).json({ detail: "The requested export is not permitted." });
+        return;
+      }
+      if (!upstream.ok) {
+        response.status(upstream.status >= 500 ? 503 : upstream.status)
+          .json({ detail: "History export is temporarily unavailable." });
+        return;
+      }
+      const history = await upstream.json() as {
+        items?: Array<Record<string, unknown>>;
+        total?: number;
+      };
+      items.push(...(history.items ?? []));
+      if (items.length >= Number(history.total ?? items.length) || (history.items ?? []).length === 0) break;
+      page += 1;
     }
-    if (upstream.status === 403) {
-      response.status(403).json({ detail: "The requested export is not permitted." });
-      return;
-    }
-    if (!upstream.ok) {
-      response.status(upstream.status >= 500 ? 503 : upstream.status)
-        .json({ detail: "History export is temporarily unavailable." });
-      return;
-    }
-
-    const history = await upstream.json() as {
-      items?: Array<Record<string, unknown>>;
-    };
-    const items = history.items ?? [];
     const header = ["id", "class_id", "confidence", "model_version", "created_at"];
     const rows = items.map((item) => [
       item.id,
@@ -90,8 +97,6 @@ app.get("/exports", async (request: Request, response: Response) => {
       return;
     }
     response.status(503).json({ detail: "The history service is unavailable." });
-  } finally {
-    clearTimeout(timeout);
   }
 });
 

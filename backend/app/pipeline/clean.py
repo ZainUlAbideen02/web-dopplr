@@ -47,7 +47,7 @@ def split_records(records: list[dict]) -> tuple[list[dict], dict]:
         groups.setdefault((record["participant"], record["repetition"]), []).append(record)
 
     participant_keys: dict[str, list[tuple[str, str]]] = {}
-    for participant, repetition in groups:
+    for participant, repetition in sorted(groups):
         participant_keys.setdefault(participant, []).append((participant, repetition))
 
     test_keys: set[tuple[str, str]] = set()
@@ -60,7 +60,7 @@ def split_records(records: list[dict]) -> tuple[list[dict], dict]:
         remaining_keys.update(shuffled[test_count:])
 
     remaining_by_participant: dict[str, list[tuple[str, str]]] = {}
-    for key in remaining_keys:
+    for key in sorted(remaining_keys):
         remaining_by_participant.setdefault(key[0], []).append(key)
     validation_keys: set[tuple[str, str]] = set()
     for participant, keys in remaining_by_participant.items():

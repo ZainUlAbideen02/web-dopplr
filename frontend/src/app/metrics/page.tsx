@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { api, getToken } from "@/lib/api";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 
@@ -14,6 +15,10 @@ type Metrics = {
   roc_auc_ovr_macro: number;
   confusion_matrix: number[][];
   per_class: Array<{ class_id:number; precision:number; recall:number; f1:number; support:number }>;
+  roc?: Record<string,{ class_id:number; fpr:number[]; tpr:number[]; auc:number|null }>;
+  model_version?: string;
+  timestamp?: string;
+  support?: number[];
 };
 
 export default function MetricsPage() {
@@ -26,14 +31,10 @@ export default function MetricsPage() {
       router.replace("/login");
       return;
     }
-    fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"}/metrics`, {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
-    }).then(async (response) => {
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.detail ?? "Metrics unavailable.");
-      setMetrics(body);
-    }).catch((reason: Error) => setError(reason.message));
+    void api<Metrics>("/metrics").then((result) => {
+      if (result.ok) setMetrics(result.data);
+      else setError(result.detail);
+    });
   }, [router]);
 
   const summary = metrics ? [
@@ -42,16 +43,32 @@ export default function MetricsPage() {
     { name:"Recall", value:metrics.macro_recall },
     { name:"F1", value:metrics.macro_f1 },
   ] : [];
-  const roc = metrics?.per_class.map((item) => ({
-    name:`${item.class_id}`,
-    f1:item.f1,
-  })) ?? [];
+  function downloadCsv() {
+    const token = getToken();
+    if (!token) return;
+    const url = `${process.env.NEXT_PUBLIC_REPORTS_URL ?? "http://127.0.0.1:4000"}/exports`;
+    void fetch(url, { headers:{ Authorization:`Bearer ${token}` } })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("CSV export failed.");
+        const blob = await response.blob();
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "dopplr-history.csv";
+        link.click();
+        URL.revokeObjectURL(link.href);
+      }).catch((reason:Error) => setError(reason.message));
+  }
   return (
     <div className="shell">
       <Navbar />
       <main className="container page">
         <div className="eyebrow">Held-out evaluation</div>
         <h1>Model metrics</h1>
+        {metrics && <div className="phase-panel">
+          <p>Model: {metrics.model_version ?? "custom_cnn-1.0"} · Evaluation: {String(metrics.timestamp ?? "Recorded")}</p>
+          <p>Test support: {(metrics.support ?? metrics.per_class.map((item)=>item.support)).join(", ")}</p>
+          <button className="button button-secondary" type="button" onClick={downloadCsv}>Download CSV history</button>
+        </div>}
         {error && <p role="alert" style={{ color:"#ffaaa5" }}>{error}</p>}
         {!metrics && !error && <p role="status">Loading live metrics...</p>}
         {metrics && <div className="workspace-grid">
@@ -61,11 +78,22 @@ export default function MetricsPage() {
               <BarChart data={summary}><CartesianGrid stroke="#1e3650" /><XAxis dataKey="name" /><YAxis domain={[0,1]} /><Tooltip /><Bar dataKey="value" fill="#62f4d6" /></BarChart>
             </ResponsiveContainer>
           </section>
-          <section className="workspace-panel" aria-label="ROC and class chart">
-            <h2>Per-class F1</h2>
-            <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={roc}><CartesianGrid stroke="#1e3650" /><XAxis dataKey="name" /><YAxis domain={[0,1]} /><Tooltip /><Line type="monotone" dataKey="f1" stroke="#62f4d6" /></LineChart>
-            </ResponsiveContainer>
+          <section className="workspace-panel" aria-label="One-vs-rest ROC curves">
+            <h2>One-vs-rest ROC curves</h2>
+            {metrics.roc ? Object.values(metrics.roc).map((curve) => (
+              <div key={curve.class_id} style={{ marginTop:"16px" }}>
+                <strong>Class {curve.class_id} · AUC {curve.auc?.toFixed(4) ?? "n/a"}</strong>
+                <ResponsiveContainer width="100%" height={180}>
+                  <LineChart data={curve.fpr.map((fpr,index)=>({fpr,tpr:curve.tpr[index]}))}>
+                    <CartesianGrid stroke="#1e3650" />
+                    <XAxis dataKey="fpr" type="number" domain={[0,1]} label={{value:"False positive rate",position:"insideBottom",offset:-2}} />
+                    <YAxis dataKey="tpr" type="number" domain={[0,1]} label={{value:"True positive rate",angle:-90,position:"insideLeft"}} />
+                    <Tooltip />
+                    <Line type="linear" dataKey="tpr" stroke="#62f4d6" dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )) : <p>ROC points are unavailable for this evaluation.</p>}
           </section>
           <section className="workspace-panel" aria-label="Confusion matrix">
             <h2>Confusion matrix</h2>

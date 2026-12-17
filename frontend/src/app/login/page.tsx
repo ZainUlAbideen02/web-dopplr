@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const search = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -33,7 +35,9 @@ export default function LoginPage() {
         return;
       }
       localStorage.setItem("dopplr_token", body.access_token);
-      router.push("/workspace");
+      const next = search.get("next");
+      const destination = next && next.startsWith("/") && !next.startsWith("//") ? next : "/workspace";
+      router.push(destination);
     }).catch(() => setError("The authentication service is unavailable."));
   }
 
@@ -56,5 +60,13 @@ export default function LoginPage() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="shell"><main className="container page"><p role="status">Loading sign in...</p></main></div>}>
+      <LoginContent />
+    </Suspense>
   );
 }

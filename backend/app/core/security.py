@@ -98,6 +98,7 @@ def get_current_user(
         "email": document["email"],
         "role": document["role"],
         "disabled": document.get("disabled", False),
+        "display_name": document.get("display_name", ""),
     }
 
 

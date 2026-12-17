@@ -20,15 +20,15 @@
 | Custom hook | frontend/src/hooks/use-service-health.ts | Complete |
 | useState and useEffect | login/register/workspace and particle playback | Complete |
 | Controlled form and validation | /login and /register | Complete |
-| Loading, empty, success and error states | UI pattern required in future API integrations | Planned |
-| Keyed lists | Future history and chart views | Planned |
+| Loading, empty, success and error states | Shared auth/API pages and workspace states | Complete |
+| Keyed lists | History and dashboard keyed lists | Complete |
 | Responsive phone and desktop layout | CSS breakpoints and browser validation | Complete foundation |
 | Landing page SSG | / static route | Complete |
 | Model documentation SSG/SSR | /model static route | Complete |
 | Public research ISR | /research revalidate 3600 | Complete |
 | Private route redirect | dashboard, workspace, history, metrics, profile and admin redirect to /login | Complete foundation |
-| 3 live model charts | Protected metrics integration begins in later phase | Planned |
-| Confusion matrix, ROC curve and summary chart | /metrics API integration | Planned |
+| 3 live model charts | Macro bars, per-class ROC and confusion matrix | Complete |
+| Confusion matrix, ROC curve and summary chart | `/metrics` reads matching stored API evaluation | Complete |
 
 ## Tier B — FastAPI and AI pipeline
 
@@ -48,8 +48,8 @@
 | POST /predict protected | Size-checked upload, real model, prediction persistence | Complete |
 | Mongo prediction logs | Owner, hash, filename, output and timestamp | Complete |
 | GET /metrics secure API | Active held-out metrics document in MongoDB/fastAPI | Complete |
-| Full CRUD collection | /analyses Phase 2 | Planned |
-| Custom errors and path/query validation | Phase 2 | Planned |
+| Full CRUD collection | Owner-scoped `/analyses` CRUD | Complete |
+| Custom errors and path/query validation | Pydantic and owner filters | Complete |
 
 ## Tier C — security and Express
 

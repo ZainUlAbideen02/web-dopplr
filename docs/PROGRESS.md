@@ -188,3 +188,48 @@ npm run build
 
 - A production cross-user workflow should be tested after the next account/RBAC prompt.
 - Instructor dataset approval is still not evidenced.
+
+## Phase 4 and 5 — Complete experience and integration
+
+**Status:** Combined implementation complete; final commit and review pending.
+
+### Delivered
+
+- Added an authenticated dashboard with actual prediction and saved-analysis totals.
+- Completed profile display-name editing and protected account details.
+- Completed history pagination, saved-analysis CRUD and confirmation-before-delete.
+- Completed workspace upload, preview, replace, validation, real prediction, retry/error
+  states and save-analysis action.
+- Completed live metrics with confusion matrix, macro bars and genuine one-vs-rest
+  ROC points plus per-class AUC.
+- Completed admin users, role/status changes, all-user logs, prediction logs,
+  model reload and evaluation status operations.
+- Added stable history ordering with an ID tie-breaker.
+- Added complete Express CSV pagination beyond 100 rows.
+- Added verified startup/reload model loading and finite 1×7 shape validation.
+- Added a portable relative split manifest and genuine ROC recomputation support.
+- Preserved the particle landing identity and interactive walkthrough.
+- Added a prominent "How it works" hero link and the model training pipeline diagram.
+
+### Validation
+
+| Check | Result |
+| --- | --- |
+| Backend pytest | 16 passed, 1 skipped |
+| Frontend lint | Passed with only 2 effect-dependency warnings |
+| Frontend production build | Passed |
+| Reports tests | 4 passed |
+| Reports build | Passed |
+| Live `/ready` | MongoDB and verified model ready |
+| Live `/predict` | Returned gesture 0 and seven real probabilities |
+| Live `/metrics` | Accuracy 96.428571%; macro F1 96.428624%; ROC has classes 0–6 |
+| CSV pagination | 101-row test passed |
+| Browser widths | 360, 390, 768 and 1440 px passed with no overflow |
+| Walkthrough | Five chapters, recorded label, controls and fallback present |
+
+### Remaining blockers
+
+- Real-Mongo-only integration test is skipped unless `TEST_MONGO_URI` is configured.
+- Instructor approval remains pending.
+- Full Playwright browser automation package was not added; responsive browser smoke
+  checks were run directly and recorded.

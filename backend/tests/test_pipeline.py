@@ -5,11 +5,13 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import torch
 from PIL import Image
+import numpy as np
 
 from app.pipeline.gather import gather_dataset
 from app.pipeline.clean import clean_records, split_records
 from app.pipeline.features import motion_features, preprocess_image
 from app.pipeline.model import CustomCNN, make_efficientnet
+from app.pipeline.evaluate import evaluate_predictions
 from app.pipeline.features import rgb_bytes
 
 
@@ -64,3 +66,24 @@ def test_rgb_upload_bytes_shape():
     assert rgb.shape == (3, 112, 112)
     assert float(rgb.min()) >= 0.0
     assert float(rgb.max()) <= 1.0
+
+
+def test_genuine_roc_points_are_present():
+    truth = np.asarray([0, 0, 1, 1], dtype=np.int64)
+    probabilities = np.asarray([
+        [0.9, 0.1],
+        [0.8, 0.2],
+        [0.3, 0.7],
+        [0.2, 0.8],
+    ], dtype=np.float64)
+    probabilities = np.pad(probabilities, ((0, 0), (0, 5)), mode="constant")
+    metrics = evaluate_predictions(
+        truth,
+        probabilities,
+        [0, 1, 2, 3, 4, 5, 6],
+        "fixture",
+        "fixture-split",
+    )
+    assert "0" in metrics["roc"]
+    assert "1" in metrics["roc"]
+    assert len(metrics["roc"]["0"]["fpr"]) == len(metrics["roc"]["0"]["tpr"])

@@ -9,6 +9,7 @@ export function ParticleHero() {
   const [paused, setPaused] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [source, setSource] = useState("");
+  const manualPause = useRef(false);
 
   useEffect(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -20,12 +21,13 @@ export function ParticleHero() {
     const configure = () => {
       const shouldRestrict = motionQuery.matches || Boolean(connection?.saveData);
       if (shouldRestrict) {
+        manualPause.current = false;
         setPaused(true);
         setSource("");
         videoRef.current?.pause();
         return;
       }
-      setPaused(false);
+      if (!manualPause.current) setPaused(false);
       setSource(narrow.matches ? "/motion/particles-480.mp4" : "/motion/particles-768.mp4");
     };
 
@@ -41,8 +43,9 @@ export function ParticleHero() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !source) return;
-
-    if (!video.querySelector("source")) {
+    const existing = video.querySelector("source");
+    if (!existing || existing.getAttribute("src") !== source) {
+      existing?.remove();
       const track = document.createElement("source");
       track.src = source;
       track.type = "video/mp4";
@@ -89,6 +92,7 @@ export function ParticleHero() {
   const togglePlayback = async () => {
     const video = videoRef.current;
     if (!source) {
+      manualPause.current = false;
       setPaused(false);
       setSource(
         window.matchMedia("(max-width: 768px)").matches
@@ -99,6 +103,7 @@ export function ParticleHero() {
     }
     if (!video) return;
     if (paused) {
+      manualPause.current = false;
       setPaused(false);
       try {
         await video.play();
@@ -106,6 +111,7 @@ export function ParticleHero() {
         setFallback(true);
       }
     } else {
+      manualPause.current = true;
       setPaused(true);
       video.pause();
     }

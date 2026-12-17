@@ -38,36 +38,75 @@ test("scroll chapters expose their figures, links and pause control", async ({ p
   await expect(page.locator("#how-it-works")).toBeInViewport();
 });
 
-test("switching the artwork preserves playback preferences", async ({ page }) => {
+test("the story releases the walkthrough and playback follows visibility", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", entry => { if (entry.type() === "error") errors.push(entry.text()); });
+  await page.goto("/#how-it-works");
+  const player = page.locator("#how-it-works video");
+  const canvas = page.locator("main canvas");
+  await expect(player).toBeInViewport({ratio: .98});
+  await expect(canvas).not.toBeInViewport();
+  await expect(page.getByRole("main").getByRole("link", { name: "Walkthrough", exact: true })).not.toBeInViewport();
+  await expect(player).toHaveJSProperty("paused", false);
+  await expect.poll(() => player.evaluate(video => (video as HTMLVideoElement).currentTime)).toBeGreaterThan(.1);
+  await expect(page.locator("#chapter-detail")).toContainText("112");
+  if (process.env.UPDATE_WALKTHROUGH_PREVIEW) {
+    const device = test.info().project.name;
+    await page.locator("#how-it-works").screenshot({path: `../docs/walkthrough-${device}.png`});
+  }
+  await page.locator("#faq").scrollIntoViewIfNeeded();
+  await expect(player).toHaveJSProperty("paused", true);
+  await player.scrollIntoViewIfNeeded();
+  await expect(player).toHaveJSProperty("paused", false);
+  await page.getByRole("button", { name: "Pause walkthrough" }).click();
+  await page.locator("#faq").scrollIntoViewIfNeeded();
+  await player.scrollIntoViewIfNeeded();
+  await expect(player).toHaveJSProperty("paused", true);
+  expect(errors).toEqual([]);
+});
+
+test("reduced motion keeps the walkthrough manual and the FAQ free of artwork", async ({page}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/#how-it-works");
   await expect(page.locator("main canvas")).toHaveCSS("opacity", "0");
   await expect(page.locator("#hero-title")).toHaveCSS("animation-name", "none");
-  const hand = page.locator('img[src="/motion/gesture.webp"]');
-  await expect(hand).toBeVisible();
-  await expect(hand.locator("..")).toHaveCSS("animation-play-state", "paused");
-  await page.getByRole("button", {name:"Show sound animation"}).click();
-  const video = page.locator("#faq video");
-  await expect(video).toHaveJSProperty("paused", true);
-  await page.getByRole("button", {name:"Play illustration"}).click();
-  await expect(video).toHaveJSProperty("paused", false);
-  await page.getByRole("button", {name:"Pause illustration"}).click();
-  await expect(video).toHaveJSProperty("paused", true);
-  await page.getByRole("button", {name:"Show gesture animation"}).click();
-  await expect(hand.locator("..")).toHaveCSS("animation-play-state", "paused");
+  const player = page.locator("#how-it-works video");
+  await expect(player).toBeInViewport();
+  await expect(player).toHaveJSProperty("paused", true);
+  await page.getByRole("button", {name: "04 Compare seven gesture classes"}).click();
+  await expect(page.locator("#chapter-detail")).toContainText("80.8%");
+  await expect(player).toHaveJSProperty("paused", true);
+  await page.getByRole("button", {name: "Play walkthrough"}).click();
+  await expect(player).toHaveJSProperty("paused", false);
+  await page.getByRole("button", {name: "Pause walkthrough"}).click();
+  await expect(page.locator("#faq img, #faq video, #faq canvas")).toHaveCount(0);
+  await page.getByText("What should I upload?").click();
+  await page.getByText("Do I need a microphone or camera?").click();
+  await expect(page.locator("#faq details[open]")).toHaveCount(1);
+  await expect(page.locator("#faq details[open] p")).toContainText("live sound");
+  await expect(page.getByRole("link", { name: "Try the workspace" })).toHaveAttribute("href", "/workspace");
+});
+
+test("the walkthrough still explains all chapters when video is unavailable", async ({page}) => {
+  await page.route("**/motion/flow.mp4", route => route.abort());
+  await page.goto("/#how-it-works");
+  await page.getByRole("button", { name: "05 Save the prediction" }).click();
+  await expect(page.locator("#how-it-works [role=img]")).toHaveAccessibleName("Save the prediction");
+  await expect(page.locator("#chapter-detail")).toContainText("MongoDB Atlas");
 });
 
 test("walkthrough, measured results, FAQ and footer navigation", async ({page}) => {
   await page.goto("/");
   await page.getByRole("link", {name:"How it works"}).click();
   await expect(page).toHaveURL(/#how-it-works$/);
-  const steps = page.locator("#how-it-works button");
+  const steps = page.getByRole("group", { name: "Walkthrough chapters" }).getByRole("button");
   await expect(steps).toHaveCount(5);
   for (const step of await steps.all()) {
     await step.click();
     await expect(step).toHaveAttribute("aria-current", "step");
   }
-  await expect(page.locator("#how-it-works figcaption")).toContainText("MongoDB Atlas");
+  await expect(page.locator("#chapter-detail")).toContainText("MongoDB Atlas");
   await expect(page.locator("#results")).toContainText("96.43%");
   await page.getByText("What should I upload?").click();
   await expect(page.locator("details[open] p")).toContainText("5 MB");

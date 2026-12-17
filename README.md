@@ -172,7 +172,11 @@ numbers are not current model results.
 
 ![DOPPLR landing page with the animated acoustic ring](docs/homepage.png)
 
-The homepage uses a WebGL particle field to illustrate the journey from sound to prediction. Scroll or use the bottom-left arrow to advance. **How it works** jumps to the recorded walkthrough. Pause switches to stills, which are also the default with reduced motion or data saving. The illustration and sound video can be switched in the FAQ section.
+The homepage uses a WebGL particle field to illustrate the journey from sound to prediction. Scroll or use the bottom-left arrow to advance. Pause switches the particle scenes to stills.
+
+**How it works** jumps to a 25-second, silent walkthrough. Each chapter explains the diagram alongside it. The video starts in view and pauses offscreen. Reduced motion and data saving default to manual playback. You can pause to study a diagram or choose a chapter directly. The results and FAQ follow, with a link to try the workspace.
+
+View the walkthrough on [desktop](docs/walkthrough-desktop.png) or [mobile](docs/walkthrough-mobile.png).
 
 ## Final submission files
 

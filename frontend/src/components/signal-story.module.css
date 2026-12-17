@@ -1,6 +1,9 @@
 .story {
   --height: max(100svh, 590px);
   position: relative;
+  display: grid;
+  grid-template: repeat(4, var(--height)) / minmax(0, 1fr);
+  overflow: clip;
   isolation: isolate;
   background: var(--ink);
 }
@@ -8,7 +11,9 @@
   position: sticky;
   top: 0;
   height: var(--height);
-  margin-bottom: calc(-1 * var(--height));
+  /* Both sticky layers end exactly at the last chapter's bottom edge. */
+  grid-area: 1 / 1 / -1 / -1;
+  align-self: start;
   z-index: 4;
   pointer-events: none;
 }
@@ -21,6 +26,7 @@
 .story[data-live] canvas { opacity: 1; }
 .story > section {
   position: relative;
+  grid-column: 1;
   height: var(--height);
   display: flex;
   justify-content: center;
@@ -36,10 +42,10 @@
   mask-image: linear-gradient(transparent, var(--ink) 9% 94%, transparent);
 }
 .story[data-live] section::before { display: none; }
-.signal { --poster: url(/motion/field-0.webp); }
-.dataset { --poster: url(/motion/field-1.webp); }
-.network { --poster: url(/motion/field-2.webp); }
-.prediction { --poster: url(/motion/field-3.webp); }
+.signal { grid-row: 1; --poster: url(/motion/field-0.webp); }
+.dataset { grid-row: 2; --poster: url(/motion/field-1.webp); }
+.network { grid-row: 3; --poster: url(/motion/field-2.webp); }
+.prediction { grid-row: 4; --poster: url(/motion/field-3.webp); }
 .story .signal::before { background-size: min(167svh, 166vw) 100%; }
 @media (max-aspect-ratio: 4/5) {
   .signal { --poster: url(/motion/field-0-phone.webp); }

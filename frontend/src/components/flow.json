@@ -1,7 +1,32 @@
 [
-  {"time":0,"title":"Upload a spectrogram","detail":"After sign-in, the workspace sends your image to FastAPI. The bright shapes show how sound frequencies change over time. The server checks the file and resizes it to 112 × 112 pixels."},
-  {"time":5,"title":"Separate motion from background","detail":"We measure color contrast and brightness, smooth both maps and subtract the background. The two maps highlight the shape of the gesture."},
-  {"time":10,"title":"Find patterns with a CNN","detail":"During training, the convolutional neural network learned patterns from labeled examples. This simplified diagram shows how the trained network turns those patterns into seven outputs."},
-  {"time":15,"title":"Compare seven gesture classes","detail":"Softmax converts the outputs to probabilities. In this recorded example, class 0 scores highest at 80.8%. That confidence describes one image. Overall accuracy is measured on a separate test set."},
-  {"time":20,"title":"Save the prediction","detail":"FastAPI records the result, model version, file fingerprint and time in MongoDB Atlas. Open History to revisit your results or attach notes to a saved analysis."}
+  {
+    "duration": 5,
+    "label": "Upload",
+    "title": "Upload a spectrogram",
+    "detail": "The bright trace shows how sound changes as a hand moves. DOPPLR resizes the image to 112 × 112 pixels."
+  },
+  {
+    "duration": 5,
+    "label": "Clean",
+    "title": "Separate motion from background",
+    "detail": "DOPPLR measures color contrast and brightness, then removes the steady background. The gesture stands out in both maps."
+  },
+  {
+    "duration": 5,
+    "label": "Detect",
+    "title": "Find patterns with a CNN",
+    "detail": "The neural network combines small features into larger shapes. This diagram shows how it produces one score for each gesture."
+  },
+  {
+    "duration": 5,
+    "label": "Compare",
+    "title": "Compare seven gesture classes",
+    "detail": "Softmax turns the scores into probabilities. Class 0 leads at 80.8% for this image, followed by class 6 at 15.2%."
+  },
+  {
+    "duration": 5,
+    "label": "Save",
+    "title": "Save the prediction",
+    "detail": "DOPPLR records the prediction in MongoDB Atlas with its time and model version. You can revisit it in History and add notes."
+  }
 ]

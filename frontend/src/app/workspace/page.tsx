@@ -93,7 +93,7 @@ export default function WorkspacePage() {
                 </label>
               </div>
             </div>
-            {error && <p role="alert" style={{ color:"#ffaaa5" }}>{error}</p>}
+            {error && <p role="alert" style={{ color:"var(--rose)" }}>{error}</p>}
             {loading && <p role="status">Analyzing spectrogram...</p>}
           </section>
           <aside className="workspace-panel" aria-label="Prediction">
@@ -108,7 +108,7 @@ export default function WorkspacePage() {
               {prediction.scores.map((score, index) => (
                 <div key={index} style={{ marginTop:"8px" }}>
                   <span>{index}: {(score * 100).toFixed(1)}%</span>
-                  <div style={{ height:"6px", background:"#07121d", marginTop:"4px" }}>
+                  <div style={{ height:"6px", background:"var(--ink)", marginTop:"4px" }}>
                     <div style={{ height:"6px", width:`${score * 100}%`, background:"var(--accent)" }} />
                   </div>
                 </div>

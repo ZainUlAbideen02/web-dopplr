@@ -60,7 +60,7 @@ export default function HistoryPage() {
       <main className="container page">
         <div className="eyebrow">Prediction history</div>
         <h1>Your analyses</h1>
-        {error && <p role="alert" style={{ color:"#ffaaa5" }}>{error}</p>}
+        {error && <p role="alert" style={{ color:"var(--rose)" }}>{error}</p>}
         <section className="phase-panel">
           <h2>Save an analysis</h2>
           <form onSubmit={save}>

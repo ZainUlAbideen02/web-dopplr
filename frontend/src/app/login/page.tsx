@@ -50,10 +50,10 @@ function LoginContent() {
         <form onSubmit={submit} className="phase-panel" noValidate>
           <label htmlFor="email">Email</label>
           <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)}
-            style={{ display:"block", width:"100%", margin:"8px 0 18px", padding:"12px", borderRadius:"8px", border:"1px solid var(--line)", background:"#0b111c", color:"#eef6fb" }} />
+            style={{ display:"block", width:"100%", margin:"8px 0 18px", padding:"12px", borderRadius:"8px", border:"1px solid var(--line)", background:"var(--ink)", color:"var(--heading)" }} />
           <label htmlFor="password">Password</label>
           <input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)}
-            style={{ display:"block", width:"100%", margin:"8px 0 18px", padding:"12px", borderRadius:"8px", border:"1px solid var(--line)", background:"#0b111c", color:"#eef6fb" }} />
+            style={{ display:"block", width:"100%", margin:"8px 0 18px", padding:"12px", borderRadius:"8px", border:"1px solid var(--line)", background:"var(--ink)", color:"var(--heading)" }} />
           <button className="button button-primary" type="submit">Continue</button>
           {error && <p role="alert" className="page-copy" style={{ marginTop:"16px" }}>{error}</p>}
         </form>

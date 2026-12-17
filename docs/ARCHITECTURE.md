@@ -51,3 +51,14 @@ tokens contain user ID and role and expire after 20 minutes. FastAPI verifies ac
 existence and status on every protected request. Saved analyses and prediction history
 always include an owner ObjectId and are queried with owner filters. Express never
 has MongoDB or JWT secrets and only forwards caller credentials to `/history`.
+
+## Phase 3 AI lifecycle
+
+The gather, clean, feature, model and evaluate modules operate on real local files.
+Gather creates Pydantic JSONL records and rejects unreadable or unsupported files.
+Clean removes exact decoded-pixel duplicates and groups participant/repetition
+identities for a seed-335 split. Features resize RGB to 112×112 and apply the notebook's
+contrast/luminance, smoothing, median and scale operations. The active TorchScript
+artifact is verified by checksum at FastAPI lifespan startup and `/predict` uses the
+same RGB-to-feature code inside the exported predictor. Metrics are stored in the Atlas
+`metrics` and `model_versions` collections through FastAPI operations.

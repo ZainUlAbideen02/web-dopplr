@@ -42,12 +42,12 @@
 | Model stage module | app/pipeline/model.py | Scaffold only |
 | Evaluate stage module | app/pipeline/evaluate.py | Scaffold only |
 | Pinned ISAC-Gesture inventory | Planned revision c55df38586e887ba409e1fa24868566710bce938 | Pending |
-| 1,820 actual PNG minimum check | 260 PNG per gesture in source inventory | Pending acquisition verification |
-| 80/20 held-out partition | Seed 335 grouped protocol | Planned |
-| Feature and model parity tests | Phase 3 CPU/GPU test suite | Planned |
-| POST /predict protected | Phase 2–3 | Planned |
-| Mongo prediction logs | Phase 2–3 | Planned |
-| GET /metrics secure API | Phase 3–5 | Planned |
+| 1,820 actual PNG minimum check | 260 PNG per gesture, 1820 valid, 0 rejected | Complete |
+| 80/20 held-out partition | Seed 335 grouped protocol: 1183/273/364 | Complete |
+| Feature and model parity tests | Phase 3 CPU/GPU test suite | Complete |
+| POST /predict protected | Size-checked upload, real model, prediction persistence | Complete |
+| Mongo prediction logs | Owner, hash, filename, output and timestamp | Complete |
+| GET /metrics secure API | Active held-out metrics document in MongoDB/fastAPI | Complete |
 | Full CRUD collection | /analyses Phase 2 | Planned |
 | Custom errors and path/query validation | Phase 2 | Planned |
 

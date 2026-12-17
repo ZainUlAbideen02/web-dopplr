@@ -1,4 +1,5 @@
 import os
+import io
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -8,6 +9,7 @@ from fastapi.testclient import TestClient
 
 os.environ["MONGO_URI"] = "mongomock://test"
 os.environ["JWT_SECRET"] = "test-only-secret-that-is-at-least-32-characters"
+os.environ["MODEL_PATH"] = "artifacts/does-not-exist.ts"
 
 from app.core.settings import get_settings
 from app.main import app
@@ -211,5 +213,6 @@ def test_admin_rbac_last_admin_and_cors(client):
 def test_predict_and_metrics_honestly_unavailable(client):
     register(client)
     headers = auth(token(client))
-    assert client.post("/predict", headers=headers).status_code == 503
+    upload = {"file": ("fixture.png", io.BytesIO(b"not-needed"), "image/png")}
+    assert client.post("/predict", headers=headers, files=upload).status_code == 503
     assert client.get("/metrics", headers=headers).status_code == 503

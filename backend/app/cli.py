@@ -1,4 +1,5 @@
 import argparse
+import os
 from datetime import datetime, timezone
 import getpass
 
@@ -15,7 +16,9 @@ def main() -> None:
 
     settings = get_settings()
     email = normalize_email(args.email)
-    password = getpass.getpass("New administrator password: ")
+    password = os.environ.get("DOPPLR_ADMIN_PASSWORD")
+    if not password:
+        password = getpass.getpass("New administrator password: ")
     message = password_error(password)
     if message:
         raise SystemExit(message)

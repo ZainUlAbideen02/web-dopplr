@@ -2,10 +2,13 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+import hashlib
+import io
+import json
 
 import uvicorn
 from bson import ObjectId
-from fastapi import Depends, FastAPI, Query, Request
+from fastapi import Depends, FastAPI, Query, Request, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
@@ -26,6 +29,7 @@ from app.db.mongo import create_mongo_client, create_test_database, get_database
 from app.schemas.analyses import AnalysisCreate, AnalysisResponse, AnalysisUpdate
 from app.schemas.auth import RegisterRequest, TokenResponse, UserResponse
 from app.schemas.common import HealthResponse, ReadyDependency, ReadyResponse
+from app.pipeline.features import rgb_bytes
 
 
 @asynccontextmanager
@@ -45,6 +49,40 @@ async def lifespan(application: FastAPI):
     database.prediction_logs.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)])
     database.analyses.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)])
     database.admin_actions.create_index([("created_at", DESCENDING)])
+    database.metrics.create_index([("model_version", ASCENDING), ("timestamp", DESCENDING)])
+    database.model_versions.create_index([("active", ASCENDING), ("model_version", ASCENDING)])
+    application.state.active_model = None
+    application.state.model_manifest = None
+    application.state.active_metrics = None
+    model_path = Path(settings.model_path)
+    manifest_path = model_path.with_name("active_model.json")
+    try:
+        if model_path.is_file() and manifest_path.is_file():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
+            if digest != manifest.get("artifact_sha256"):
+                raise RuntimeError("active model checksum mismatch")
+            import torch
+            application.state.active_model = torch.jit.load(str(model_path), map_location="cpu").eval()
+            application.state.model_manifest = manifest
+            local_metrics = model_path.with_name("metrics.json")
+            if local_metrics.is_file():
+                application.state.active_metrics = json.loads(local_metrics.read_text(encoding="utf-8"))
+            database.model_versions.update_one(
+                {"model_version": manifest["model_version"]},
+                {"$set": {
+                    "model_version": manifest["model_version"],
+                    "architecture": manifest["architecture"],
+                    "artifact_sha256": manifest["artifact_sha256"],
+                    "preprocessing_version": manifest["preprocessing_version"],
+                    "active": True,
+                    "updated_at": datetime.now(timezone.utc),
+                }},
+                upsert=True,
+            )
+    except Exception:
+        application.state.active_model = None
+        application.state.model_manifest = None
     try:
         yield
     finally:
@@ -54,7 +92,7 @@ async def lifespan(application: FastAPI):
 
 app = FastAPI(
     title="DOPPLR API",
-    version="0.2.0",
+    version="0.3.0",
     description="Secure acoustic gesture analysis service",
     lifespan=lifespan,
 )
@@ -103,10 +141,10 @@ def ready(request: Request) -> Any:
         mongo_detail = "not reachable"
 
     model_status = "missing"
-    model_detail = "no verified active model in Phase 2"
-    if Path(settings.model_path).is_file():
-        model_status = "unverified"
-        model_detail = "artifact present but model verification belongs to Phase 3"
+    model_detail = "no verified active model"
+    if getattr(request.app.state, "active_model", None) is not None:
+        model_status = "ready"
+        model_detail = "verified active model loaded"
 
     response = ReadyResponse(
         status="ready" if mongo_status == "ready" and model_status == "ready" else "degraded",
@@ -316,19 +354,83 @@ def delete_analysis(analysis_id: str, request: Request, user: dict[str, Any] = D
 
 
 @app.post("/predict")
-def predict_unavailable(user: dict[str, Any] = Depends(get_current_user)):
-    return JSONResponse(
-        status_code=503,
-        content={"detail": "Prediction is unavailable until a verified model is deployed in Phase 3."},
-    )
+async def predict(
+    request: Request,
+    file: UploadFile = File(...),
+    user: dict[str, Any] = Depends(get_current_user),
+):
+    model = getattr(request.app.state, "active_model", None)
+    manifest = getattr(request.app.state, "model_manifest", None)
+    if model is None or manifest is None:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Prediction is unavailable because no verified active model is loaded."},
+        )
+    if file.content_type not in {"image/png", "image/jpeg", "image/webp"}:
+        return JSONResponse(status_code=415, content={"detail": "Upload a PNG, JPEG or WebP spectrogram."})
+    contents = await file.read(5 * 1024 * 1024 + 1)
+    if len(contents) > 5 * 1024 * 1024:
+        return JSONResponse(status_code=413, content={"detail": "The spectrogram exceeds the 5 MB size limit."})
+    try:
+        rgb = rgb_bytes(contents)
+    except Exception:
+        return JSONResponse(status_code=422, content={"detail": "The uploaded image could not be decoded."})
+    import torch
+    with torch.inference_mode():
+        logits = model(rgb.unsqueeze(0).float())
+        probabilities = logits.softmax(dim=1)[0].cpu().numpy()
+    class_id = int(probabilities.argmax())
+    confidence = float(probabilities[class_id])
+    scores = [float(value) for value in probabilities]
+    input_hash = hashlib.sha256(contents).hexdigest()
+    now = datetime.now(timezone.utc)
+    document = {
+        "owner_id": user["_id"],
+        "input_reference": file.filename,
+        "input_hash": input_hash,
+        "class_id": class_id,
+        "confidence": confidence,
+        "scores": scores,
+        "model_version": manifest["model_version"],
+        "created_at": now,
+    }
+    result = database(request).prediction_logs.insert_one(document)
+    return {
+        "id": str(result.inserted_id),
+        "class_id": class_id,
+        "confidence": confidence,
+        "scores": scores,
+        "model_version": manifest["model_version"],
+        "timestamp": now.isoformat(),
+    }
 
 
 @app.get("/metrics")
-def metrics_unavailable(user: dict[str, Any] = Depends(get_current_user)):
-    return JSONResponse(
-        status_code=503,
-        content={"detail": "Held-out metrics are unavailable until a model is evaluated in Phase 3."},
-    )
+def metrics(request: Request, user: dict[str, Any] = Depends(get_current_user)):
+    active = getattr(request.app.state, "active_metrics", None)
+    if active is None:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Held-out metrics are unavailable until a verified model is evaluated."},
+        )
+    return active
+
+
+@app.get("/model")
+def model_metadata(request: Request, user: dict[str, Any] = Depends(get_current_user)):
+    manifest = getattr(request.app.state, "model_manifest", None)
+    if manifest is None:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "No verified active model is available."},
+        )
+    return {
+        "model_version": manifest["model_version"],
+        "architecture": manifest["architecture"],
+        "class_order": manifest["class_order"],
+        "preprocessing_version": manifest["preprocessing_version"],
+        "artifact_sha256": manifest["artifact_sha256"],
+    }
 
 
 @app.get("/admin/users")
@@ -414,6 +516,70 @@ def admin_logs(
     } for document in cursor]
     total = database(request).admin_actions.count_documents({})
     return {"items": items, "page": page, "page_size": page_size, "total": total}
+
+
+def load_verified_model(application: FastAPI) -> dict[str, Any] | None:
+    settings = get_settings()
+    model_path = Path(settings.model_path)
+    manifest_path = model_path.with_name("active_model.json")
+    if not model_path.is_file() or not manifest_path.is_file():
+        return None
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        artifact_hash = hashlib.sha256(model_path.read_bytes()).hexdigest()
+        if artifact_hash != manifest.get("artifact_sha256"):
+            return None
+        import torch
+        application.state.active_model = torch.jit.load(str(model_path), map_location="cpu").eval()
+        application.state.model_manifest = manifest
+        metrics_path = model_path.with_name("metrics.json")
+        application.state.active_metrics = (
+            json.loads(metrics_path.read_text(encoding="utf-8"))
+            if metrics_path.is_file()
+            else None
+        )
+        return manifest
+    except Exception:
+        return None
+
+
+@app.post("/admin/model/reload")
+def reload_model(request: Request, admin: dict[str, Any] = Depends(require_admin)):
+    manifest = load_verified_model(request.app)
+    if manifest is None:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "The configured active model or manifest is missing or invalid."},
+        )
+    database(request).admin_actions.insert_one({
+        "actor_id": admin["_id"],
+        "action": "reload_model",
+        "target_id": None,
+        "created_at": datetime.now(timezone.utc),
+    })
+    return {"model_version": manifest["model_version"], "reloaded": True}
+
+
+@app.post("/admin/pipeline/evaluate")
+def persist_evaluation(request: Request, admin: dict[str, Any] = Depends(require_admin)):
+    metrics = getattr(request.app.state, "active_metrics", None)
+    manifest = getattr(request.app.state, "model_manifest", None)
+    if metrics is None or manifest is None:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "No verified evaluation result is available."},
+        )
+    document = dict(metrics)
+    document["model_version"] = manifest["model_version"]
+    document["timestamp"] = datetime.now(timezone.utc)
+    database(request).metrics.insert_one(document)
+    database(request).admin_actions.insert_one({
+        "actor_id": admin["_id"],
+        "action": "persist_evaluation",
+        "target_id": manifest["model_version"],
+        "created_at": datetime.now(timezone.utc),
+    })
+    return {"model_version": manifest["model_version"], "persisted": True}
 
 
 def main() -> None:

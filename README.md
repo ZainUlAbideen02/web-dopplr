@@ -91,10 +91,33 @@ npm run build
 
 ## Dataset and GPU status
 
-The original references are kept outside Git. The pinned ISAC-Gesture revision is
-`c55df38586e887ba409e1fa24868566710bce938`. This foundation does not download the dataset or
-train a model. A local RTX 3060 (12 GB) and NVIDIA driver 616.92 were detected. Phase 3 requires
-a CUDA-enabled PyTorch build; the Python 3.11 CPU environment currently reports CUDA unavailable.
+The pinned ISAC-Gesture revision is
+`c55df38586e887ba409e1fa24868566710bce938`. Phase 3 verified 1,820 actual PNG images:
+260 per numeric class 0 through 6. The data remains ignored under
+`backend/data/raw/`.
+
+The RTX 3060 completed a CUDA tensor check and 30-epoch training with
+PyTorch 2.11.0+cu128 and Torchvision 0.26.0+cu128. The active selected model
+is `custom_cnn-1.0`. Its held-out accuracy was 96.428571%, macro precision
+96.753187%, macro recall 96.428571%, macro F1 96.428624%, and macro
+one-vs-rest ROC-AUC 99.902261%.
+
+For a fresh CUDA workstation:
+
+```powershell
+uv pip install --python backend/.venv/Scripts/python.exe -r backend/training-requirements.txt
+cd backend
+uv run python scripts/train_phase3.py --epochs 30 --output artifacts
+```
+
+For CPU or fixture validation:
+
+```powershell
+cd backend
+uv run python scripts/create_fixture_model.py
+uv run pytest -q
+```
+
 There is no instructor approval evidence in the repository, so no approval is asserted.
 
 ## Reviewed research references
@@ -105,6 +128,12 @@ Sanitized copies of [DOPPLR.ipynb](docs/research/DOPPLR.ipynb) and
 were removed. The original notebook's 50x presentation factor is not a real inventory;
 the pinned gesture inventory is 1,820 actual images. Historical notebook accuracy
 numbers are not current model results.
+
+## Phase 3 screenshots
+
+- [Workspace desktop](docs/screenshots-phase3-workspace-desktop.png)
+- [Workspace mobile](docs/screenshots-phase3-workspace-mobile.png)
+- [Live metrics mobile](docs/screenshots-phase3-metrics-mobile.png)
 
 ## Reference
 

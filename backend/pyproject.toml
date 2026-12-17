@@ -10,11 +10,15 @@ requires-python = ">=3.11"
 dependencies = [
     "email-validator>=2.4.0",
     "fastapi>=0.168.1",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
     "passlib[argon2]>=1.9.6",
+    "pillow>=13.0.0",
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.15.1",
     "pymongo>=4.20.3",
     "python-multipart>=0.0.36",
+    "scikit-learn>=1.9.1",
     "uvicorn>=0.58.0",
 ]
 
@@ -32,6 +36,8 @@ dev = [
     "mongomock>=4.3.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
 ]
 
 [tool.pytest.ini_options]

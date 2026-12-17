@@ -119,11 +119,72 @@ npm run build
 | Mobile menu | Passed: keyboard Escape closes menu and focus returns |
 | Live API registration/login | Passed with isolated mongomock service |
 | Live authenticated CSV export | Passed |
-| Real MongoDB integration | Blocked: no mongod, mongosh or Docker runtime on this workstation |
+| Real MongoDB Atlas integration | Passed: restricted dopplr_app user ping and application smoke verified |
 
 ### Blockers
 
-- A real MongoDB daemon or Atlas URI is not available in the local environment.
-  Database tests use isolated in-memory mongomock state; no production data is used.
-- CUDA model deployment remains outside Phase 2 and is intentionally unavailable.
-- Real MongoDB integration is skipped until a daemon or Atlas URI is provided.
+- MongoDB Atlas `dopplr-cluster` in AWS Mumbai is available through the ignored local backend/.env.
+- Automated destructive tests use mongomock or an explicitly isolated URI; they do not target production collections.
+
+## Phase 3 — Real AI pipeline
+
+**Status:** Implementation and full CUDA training complete; final commit and review pending.
+
+### Dataset and split
+
+- Pinned source revision: `c55df38586e887ba409e1fa24868566710bce938`
+- Actual valid PNGs: 1,820
+- Per-class counts: 260 in each numeric class 0 through 6
+- Rejected unreadable or unsupported files: 0
+- Exact decoded-pixel duplicates: 0
+- Participant/repetition groups: 260
+- Group leakage: 0
+- Seed: 335
+- Split: 1,183 train, 273 validation, 364 test
+- Class coverage: classes 0–6 in train, validation and test
+
+### Training
+
+- Device: NVIDIA GeForce RTX 3060, 12 GB
+- CUDA build: torch 2.11.0+cu128
+- Tensor operation: passed
+- Custom CNN: validation macro F1 selected the best checkpoint
+- EfficientNet-B0: two-channel stem adaptation completed
+- Full run result:
+  - Accuracy: 96.428571%
+  - Macro precision: 96.753187%
+  - Macro recall: 96.428571%
+  - Macro F1: 96.428624%
+  - Macro one-vs-rest ROC-AUC: 99.902261%
+- Active model: `custom_cnn-1.0`
+- Artifact SHA-256: `d9f325d74187ec450f0c95c4dbeec9544ad1051238b2202e2821b93bcd279717`
+- Historical 96.60% and 97.96% notebook values were not used as current metrics.
+
+### Atlas and endpoints
+
+- MongoDB Atlas `dopplr-cluster` ping: successful
+- `/ready`: both MongoDB and verified model ready
+- `/model`: returns active safe metadata
+- `/predict`: live smoke returned class 0 with 80.7822% confidence
+- `/metrics`: returned the full held-out metrics document
+- Prediction and metrics persistence: verified through the application
+
+### Validation
+
+| Check | Result |
+| --- | --- |
+| Backend pytest | 15 passed, 1 skipped; real-Mongo test requires TEST_MONGO_URI |
+| Frontend lint | Passed |
+| Frontend production build | Passed |
+| Reports tests | 3 passed |
+| Reports TypeScript build | Passed |
+| Dataset manifest | 1,820 valid, 260 per class |
+| Feature shape | 2 × 112 × 112 passed |
+| Custom CNN / EfficientNet forward | 7 probabilities passed |
+| CUDA tensor operation | Passed on RTX 3060 |
+| Full 30-epoch training | Passed |
+
+### Remaining blockers
+
+- A production cross-user workflow should be tested after the next account/RBAC prompt.
+- Instructor dataset approval is still not evidenced.

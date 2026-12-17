@@ -22,7 +22,7 @@
 | Controlled form and validation | /login and /register | Complete |
 | Loading, empty, success and error states | Shared auth/API pages and workspace states | Complete |
 | Keyed lists | History and dashboard keyed lists | Complete |
-| Responsive phone and desktop layout | CSS breakpoints and browser validation | Complete foundation |
+| Responsive phone and desktop layout | CSS breakpoints and browser validation at 360,390,768,1440 | Complete |
 | Landing page SSG | / static route | Complete |
 | Model documentation SSG/SSR | /model static route | Complete |
 | Public research ISR | /research revalidate 3600 | Complete |
@@ -36,12 +36,12 @@
 | --- | --- | --- |
 | Python 3.11 and uv | backend/.python-version and uv.lock | Complete |
 | FastAPI Pydantic and PyMongo | backend/pyproject.toml | Complete |
-| Gather stage module | app/pipeline/gather.py | Scaffold only |
-| Clean stage module | app/pipeline/clean.py | Scaffold only |
-| Feature stage module | app/pipeline/features.py | Scaffold only |
-| Model stage module | app/pipeline/model.py | Scaffold only |
-| Evaluate stage module | app/pipeline/evaluate.py | Scaffold only |
-| Pinned ISAC-Gesture inventory | Planned revision c55df38586e887ba409e1fa24868566710bce938 | Pending |
+| Gather stage module | app/pipeline/gather.py | Complete |
+| Clean stage module | app/pipeline/clean.py | Complete |
+| Feature stage module | app/pipeline/features.py | Complete |
+| Model stage module | app/pipeline/model.py | Complete |
+| Evaluate stage module | app/pipeline/evaluate.py | Complete |
+| Pinned ISAC-Gesture inventory | revision c55df38586e887ba409e1fa24868566710bce938 | Complete |
 | 1,820 actual PNG minimum check | 260 PNG per gesture, 1820 valid, 0 rejected | Complete |
 | 80/20 held-out partition | Seed 335 grouped protocol: 1183/273/364 | Complete |
 | Feature and model parity tests | Phase 3 CPU/GPU test suite | Complete |
@@ -70,8 +70,8 @@
 
 | Evidence | Status |
 | --- | --- |
-| README setup and team details | In progress |
-| Three real screenshots | Captured, replace clipped views after layout fixes |
-| Measured model metrics | Verified custom CNN accuracy 351/364, refresh final chart evidence |
-| Report and viva guide | Pending |
-| Clean checkout and full test suite | Foundation checks pending |
+| README setup and team details | Complete |
+| Three real screenshots | Phase 6 metrics, dashboard and landing screenshots captured |
+| Measured model metrics | Verified custom CNN accuracy 351/364 |
+| Report and viva guide | DOCX, PDF, viva and demo files complete |
+| Clean checkout and full test suite | Automated script and CI added |

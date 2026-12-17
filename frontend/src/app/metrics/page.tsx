@@ -71,34 +71,63 @@ export default function MetricsPage() {
         </div>}
         {error && <p role="alert" style={{ color:"#ffaaa5" }}>{error}</p>}
         {!metrics && !error && <p role="status">Loading live metrics...</p>}
-        {metrics && <div className="workspace-grid">
-          <section className="workspace-panel" aria-label="Metric summary chart">
+        {metrics && <div className="workspace-grid metrics-grid">
+          <section className="workspace-panel metric-chart-panel" aria-label="Metric summary chart">
             <h2>Macro metrics</h2>
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={summary}><CartesianGrid stroke="#1e3650" /><XAxis dataKey="name" /><YAxis domain={[0,1]} /><Tooltip /><Bar dataKey="value" fill="#62f4d6" /></BarChart>
-            </ResponsiveContainer>
+            <div className="metric-chart-wrap">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={summary} margin={{ top:8,right:8,bottom:8,left:8 }}>
+                  <CartesianGrid stroke="#1e3650" />
+                  <XAxis dataKey="name" interval={0} tick={{ fill:"#a5b9c9", fontSize:10 }} />
+                  <YAxis domain={[0,1]} tickFormatter={(value)=>`${Math.round(value*100)}%`} tick={{ fill:"#a5b9c9", fontSize:12 }} />
+                  <Tooltip formatter={(value)=>`${(Number(value)*100).toFixed(2)}%`} />
+                  <Bar dataKey="value" fill="#62f4d6" name="Score" isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </section>
-          <section className="workspace-panel" aria-label="One-vs-rest ROC curves">
+          <section className="workspace-panel metric-chart-panel" aria-label="One-vs-rest ROC curves">
             <h2>One-vs-rest ROC curves</h2>
             {metrics.roc ? Object.values(metrics.roc).map((curve) => (
               <div key={curve.class_id} style={{ marginTop:"16px" }}>
                 <strong>Class {curve.class_id} · AUC {curve.auc?.toFixed(4) ?? "n/a"}</strong>
-                <ResponsiveContainer width="100%" height={180}>
+                <div className="metric-chart-wrap" style={{ height:"180px" }}>
+                <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={curve.fpr.map((fpr,index)=>({fpr,tpr:curve.tpr[index]}))}>
                     <CartesianGrid stroke="#1e3650" />
                     <XAxis dataKey="fpr" type="number" domain={[0,1]} label={{value:"False positive rate",position:"insideBottom",offset:-2}} />
                     <YAxis dataKey="tpr" type="number" domain={[0,1]} label={{value:"True positive rate",angle:-90,position:"insideLeft"}} />
                     <Tooltip />
-                    <Line type="linear" dataKey="tpr" stroke="#62f4d6" dot={false} />
+                    <Line type="linear" dataKey="tpr" stroke="#62f4d6" dot={false} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
+                </div>
               </div>
             )) : <p>ROC points are unavailable for this evaluation.</p>}
           </section>
           <section className="workspace-panel" aria-label="Confusion matrix">
             <h2>Confusion matrix</h2>
-            <div style={{ display:"grid", gridTemplateColumns:`repeat(${metrics.confusion_matrix.length}, minmax(32px, 48px))`, gap:"4px", maxWidth:"100%", overflow:"hidden" }}>
-              {metrics.confusion_matrix.flat().map((value, index) => <span key={index} style={{ width:"100%", aspectRatio:"1", display:"grid", placeItems:"center", background:"#07121d", border:"1px solid var(--line)" }}>{value}</span>)}
+            <p className="confusion-title">True class rows · predicted class columns</p>
+            <div
+              className="confusion-grid"
+              role="table"
+              aria-label="Confusion matrix: rows are true classes and columns are predicted classes"
+            >
+              <span className="confusion-axis" aria-hidden="true">T/P</span>
+              {[0,1,2,3,4,5,6].map((column) => (
+                <span className="confusion-axis" role="columnheader" key={column}>{column}</span>
+              ))}
+              {metrics.confusion_matrix.flatMap((row, trueClass) => [
+                <span className="confusion-axis" role="rowheader" key={`row-${trueClass}`}>{trueClass}</span>,
+                ...row.map((value, predictedClass) => (
+                  <span
+                    className="confusion-cell"
+                    role="cell"
+                    aria-label={`True class ${trueClass}, predicted class ${predictedClass}: ${value}`}
+                    key={`${trueClass}-${predictedClass}`}
+                  >{value}</span>
+                )),
+              ])}
             </div>
           </section>
         </div>}

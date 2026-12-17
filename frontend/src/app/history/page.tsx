@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -19,7 +19,7 @@ export default function HistoryPage() {
   const [notes, setNotes] = useState("");
   const [predictionId, setPredictionId] = useState("");
 
-  async function load(nextPage=page) {
+  const load = useCallback(async (nextPage=page) => {
     const result = await api<{items:Prediction[];total:number}>(`/history?page=${nextPage}&page_size=20`);
     if (result.ok) {
       setItems(result.data.items);
@@ -28,14 +28,14 @@ export default function HistoryPage() {
     } else setError(result.detail);
     const saved = await api<{items:Analysis[]}>("/analyses?page=1&page_size=20");
     if (saved.ok) setAnalyses(saved.data.items);
-  }
+  }, [page]);
   useEffect(() => {
     if (!localStorage.getItem("dopplr_token")) {
       router.replace("/login?next=/history");
       return;
     }
     queueMicrotask(() => void load(1));
-  }, [router]);
+  }, [load, router]);
 
   async function save(event:React.FormEvent) {
     event.preventDefault();

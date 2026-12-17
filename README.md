@@ -2,7 +2,7 @@
 
 Acoustic gesture recognition from spectrogram images. This semester project brings the team's PyTorch experiments into a Next.js application with a FastAPI inference service, MongoDB storage and Express report exports.
 
-**Status** — Phase 1 foundation complete. Authentication, inference and database-backed features arrive in later phases.
+**Status** — Phase 6 final verification and submission preparation.
 
 | Team member | Roll number |
 | --- | --- |
@@ -89,6 +89,20 @@ npm test
 npm run build
 ```
 
+## Playwright browser checks
+
+```powershell
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+For the full fresh-checkout sequence:
+
+```powershell
+scripts\fresh_checkout_check.ps1
+```
+
 ## Dataset and GPU status
 
 The pinned ISAC-Gesture revision is
@@ -143,6 +157,27 @@ numbers are not current model results.
 - [Dashboard mobile](docs/screenshots-phase45-dashboard-mobile.png)
 - [Workspace mobile](docs/screenshots-phase45-workspace-mobile.png)
 - [Metrics desktop](docs/screenshots-phase45-metrics-desktop.png)
+
+## Final Phase 6 screenshots
+
+- [Final metrics desktop](docs/screenshots-phase6-metrics-desktop.png)
+- [Final dashboard mobile](docs/screenshots-phase6-dashboard-mobile.png)
+- [Final metrics mobile](docs/screenshots-phase6-metrics-mobile.png)
+
+### Real application views
+
+![DOPPLR metrics](docs/screenshots-phase6-metrics-desktop.png)
+
+![DOPPLR workspace](docs/screenshots-phase45-workspace-mobile.png)
+
+![DOPPLR landing page](docs/screenshots-phase45-home-desktop.png)
+
+## Final submission files
+
+- [Editable semester report](docs/submission/DOPPLR_Semester_Report.docx)
+- [PDF semester report](docs/submission/DOPPLR_Semester_Report.pdf)
+- [Viva guide](docs/submission/VIVA_GUIDE.md)
+- [Demonstration script](docs/submission/DEMO_SCRIPT.md)
 
 ## Reference
 

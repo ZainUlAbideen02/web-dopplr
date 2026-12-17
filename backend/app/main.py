@@ -5,6 +5,7 @@ from typing import Any
 import hashlib
 import io
 import json
+import threading
 
 import uvicorn
 from bson import ObjectId
@@ -62,6 +63,8 @@ async def lifespan(application: FastAPI):
     application.state.active_metrics = None
     application.state.evaluation_status = "idle"
     application.state.evaluation_error = None
+    application.state.evaluation_lock = threading.Lock()
+    application.state.reload_lock = threading.Lock()
     model_path = Path(settings.model_path)
     manifest_path = model_path.with_name("active_model.json")
     try:
@@ -440,11 +443,13 @@ def metrics(request: Request, user: dict[str, Any] = Depends(get_current_user)):
             content={"detail": "Held-out metrics are unavailable until a verified model is evaluated."},
         )
     active = database(request).metrics.find_one(
-        {"model_version": manifest["model_version"], "artifact_sha256": manifest["artifact_sha256"]},
+        {
+            "model_version": manifest["model_version"],
+            "artifact_sha256": manifest["artifact_sha256"],
+            "split_hash": manifest.get("split_hash"),
+        },
         sort=[("timestamp", DESCENDING)],
     )
-    if active is None:
-        active = getattr(request.app.state, "active_metrics", None)
     if active is None:
         return JSONResponse(status_code=503, content={"detail": "No matching stored evaluation is available."})
     if active.get("model_version") != manifest["model_version"]:
@@ -570,7 +575,13 @@ def load_verified_model(application: FastAPI) -> dict[str, Any] | None:
 
 @app.post("/admin/model/reload")
 def reload_model(request: Request, admin: dict[str, Any] = Depends(require_admin)):
-    manifest = load_verified_model(request.app)
+    reload_lock = getattr(request.app.state, "reload_lock", threading.Lock())
+    if not reload_lock.acquire(blocking=False):
+        return JSONResponse(status_code=409, content={"detail": "A model reload is already in progress."})
+    try:
+        manifest = load_verified_model(request.app)
+    finally:
+        reload_lock.release()
     if manifest is None:
         return JSONResponse(
             status_code=503,
@@ -590,9 +601,14 @@ def persist_evaluation(request: Request, admin: dict[str, Any] = Depends(require
     manifest = getattr(request.app.state, "model_manifest", None)
     if manifest is None:
         return JSONResponse(status_code=503, content={"detail": "No verified active model is available."})
+    evaluation_lock = getattr(request.app.state, "evaluation_lock", threading.Lock())
+    if not evaluation_lock.acquire(blocking=False):
+        return JSONResponse(status_code=409, content={"detail": "An evaluation job is already running."})
     request.app.state.evaluation_status = "running"
     def run_evaluation() -> None:
         try:
+            import sys
+            sys.path.insert(0, str(Path.cwd().parent if Path.cwd().name == "backend" else Path.cwd()))
             from scripts.recompute_metrics import recompute_current_metrics
             metrics = recompute_current_metrics()
             if len(metrics["confusion_matrix"]) != 7 or sum(metrics["support"]) != 364:
@@ -605,7 +621,8 @@ def persist_evaluation(request: Request, admin: dict[str, Any] = Depends(require
         except Exception as exc:
             request.app.state.evaluation_status = "failed"
             request.app.state.evaluation_error = str(exc)
-    import threading
+        finally:
+            evaluation_lock.release()
     threading.Thread(target=run_evaluation, daemon=True).start()
     database(request).admin_actions.insert_one({
         "actor_id": admin["_id"],
@@ -650,6 +667,48 @@ def pipeline_stage(
 ):
     if stage not in {"gather", "clean", "features", "model", "evaluate"}:
         return JSONResponse(status_code=404, content={"detail": "Unknown pipeline stage."})
+    summary: dict[str, Any]
+    try:
+        if stage == "gather":
+            from app.pipeline.gather import gather_dataset
+            gesture_root = Path(settings.model_path).parent.parent / "data" / "raw" / "ISAC-Gesture" / "gestures"
+            _, rejected, summary = gather_dataset(gesture_root)
+        elif stage == "clean":
+            from app.pipeline.gather import gather_dataset
+            from app.pipeline.clean import clean_records, split_records
+            gesture_root = Path(settings.model_path).parent.parent / "data" / "raw" / "ISAC-Gesture" / "gestures"
+            records, _, _ = gather_dataset(gesture_root)
+            cleaned, duplicate_summary = clean_records(records)
+            _, split_summary = split_records(cleaned)
+            summary = {"cleaned": len(cleaned), "duplicates": duplicate_summary, "split": split_summary}
+        elif stage == "features":
+            from app.pipeline.gather import gather_dataset
+            from app.pipeline.features import preprocess_image
+            gesture_root = Path(settings.model_path).parent.parent / "data" / "raw" / "ISAC-Gesture" / "gestures"
+            records, _, _ = gather_dataset(gesture_root)
+            sample = records[0].path if records else None
+            if sample is None:
+                raise RuntimeError("no dataset image is available")
+            tensor = preprocess_image(sample)
+            summary = {"shape": list(tensor.shape), "finite": bool(tensor.isfinite().all()), "sample": Path(sample).name}
+        elif stage == "model":
+            manifest = load_verified_model(request.app)
+            if manifest is None:
+                return JSONResponse(status_code=503, content={"detail": "The active model bundle failed verification."})
+            summary = {"model_version": manifest["model_version"], "verified": True}
+        else:
+            manifest = getattr(request.app.state, "model_manifest", None)
+            if manifest is None:
+                return JSONResponse(status_code=503, content={"detail": "No verified active model is available."})
+            summary = {"status": "use /admin/pipeline/evaluate for recomputation", "model_version": manifest["model_version"]}
+    except Exception as exc:
+        database(request).admin_actions.insert_one({
+            "actor_id": admin["_id"],
+            "action": f"pipeline_{stage}_failed",
+            "target_id": None,
+            "created_at": datetime.now(timezone.utc),
+        })
+        return JSONResponse(status_code=422, content={"detail": f"Pipeline stage failed: {type(exc).__name__}"})
     database(request).admin_actions.insert_one({
         "actor_id": admin["_id"],
         "action": f"pipeline_{stage}",
@@ -658,8 +717,9 @@ def pipeline_stage(
     })
     return {
         "stage": stage,
-        "status": "accepted",
-        "detail": "Training and acquisition are not launched automatically. Use the documented reproducible command.",
+        "status": "completed",
+        "summary": summary,
+        "training_started": False,
     }
 
 

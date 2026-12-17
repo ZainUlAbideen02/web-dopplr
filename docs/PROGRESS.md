@@ -239,3 +239,34 @@ GitHub Actions run 50093037724 passed. From backend, the existing environment's 
 Inspection of the committed screenshots shows clipped dashboard content on mobile and an incomplete summary bar chart on desktop. The generic admin pipeline route only acknowledges requests. Browser automation, clean installation, and the final submission materials still need verification. See [Phase 6](PROMPT_06.md).
 - Full Playwright browser automation package was not added; responsive browser smoke
   checks were run directly and recorded.
+
+## Phase 6 — Final correction and submission
+
+**Status:** Implementation and verification complete; instructor approval remains pending.
+
+### Delivered in this phase
+
+- Fixed mobile heading and chart sizing issues.
+- Added visible 7×7 confusion-matrix labels and four complete metric bars.
+- Removed frontend lint warnings from admin and history effects.
+- Added real admin pipeline operations for gather, clean, features and model.
+- Added evaluation status polling and reload/evaluation concurrency locks.
+- Published and verified matching stored metrics in MongoDB Atlas.
+- Added Playwright desktop/mobile browser tests.
+- Added complete DOCX/PDF report, viva guide and demo script.
+- Added fresh-checkout verification script and submission screenshots.
+
+### Final verification evidence
+
+| Check | Result |
+| --- | --- |
+| Frontend lint | Zero warnings |
+| Frontend production build | Passed |
+| Backend pytest | 18 passed, 1 isolated real-Mongo test skipped |
+| Reports tests | 4 passed |
+| Reports build | Passed |
+| Playwright desktop/mobile | 6 passed |
+| Atlas metrics | Matching custom_cnn-1.0 evaluation available |
+| Live prediction | 351/364 test accuracy preserved; no retraining |
+| Browser widths | 360, 390, 768 and 1440 px checked |
+| Instructor approval | Pending evidence |

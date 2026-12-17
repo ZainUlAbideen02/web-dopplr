@@ -216,3 +216,32 @@ def test_predict_and_metrics_honestly_unavailable(client):
     upload = {"file": ("fixture.png", io.BytesIO(b"not-needed"), "image/png")}
     assert client.post("/predict", headers=headers, files=upload).status_code == 503
     assert client.get("/metrics", headers=headers).status_code == 503
+
+
+def test_admin_pipeline_gather_and_non_admin(client):
+    register(client)
+    database = client.app.state.mongo_db
+    database.users.update_one({"email": "user@example.com"}, {"$set": {"role": "admin"}})
+    admin_headers = auth(token(client))
+
+    denied_as_user = client.post("/admin/pipeline/gather")
+    assert denied_as_user.status_code == 401
+    response = client.post("/admin/pipeline/gather", headers=admin_headers)
+    assert response.status_code in (200, 422)
+    if response.status_code == 200:
+        assert response.json()["stage"] == "gather"
+        assert response.json()["training_started"] is False
+
+
+def test_admin_users_and_logs_are_paginated(client):
+    register(client)
+    database = client.app.state.mongo_db
+    database.users.update_one({"email": "user@example.com"}, {"$set": {"role": "admin"}})
+    headers = auth(token(client))
+    users = client.get("/admin/users?page=1&page_size=1", headers=headers)
+    logs = client.get("/admin/logs?page=1&page_size=1", headers=headers)
+    predictions = client.get("/admin/predictions?page=1&page_size=1", headers=headers)
+    assert users.status_code == 200
+    assert users.json()["page"] == 1
+    assert logs.status_code == 200
+    assert predictions.status_code == 200

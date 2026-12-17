@@ -157,6 +157,15 @@ button, input { font: inherit; }
 
 .workspace-page { min-height: calc(100vh - 96px); padding-block: 64px 96px; }
 .workspace-grid { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 0.72fr); gap: 32px; }
+.metrics-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items:start; }
+.metric-chart-panel { min-width:0; overflow:hidden; }
+.metric-chart-wrap { width:100%; min-width:0; height:280px; }
+.confusion-grid { display:grid; max-width:100%; width:min(100%, 560px); grid-template-columns:52px repeat(7, minmax(38px, 1fr)); gap:4px; align-items:center; }
+.confusion-cell { min-width:38px; min-height:38px; display:grid; place-items:center; background:#07121d; border:1px solid var(--line); border-radius:4px; font-size:12px; }
+.confusion-axis { color:var(--body); text-align:center; font-size:12px; }
+.confusion-title { margin-top:8px; color:var(--body); font-size:12px; }
+.admin-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.pagination { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .workspace-panel { min-height: 360px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 32px; }
 .workspace-drop { min-height: 288px; border: 1px dashed rgba(165,185,201,.28); border-radius: 12px; display: grid; place-items: center; text-align: center; }
 .workspace-placeholder { color: var(--body); }
@@ -169,6 +178,8 @@ button, input { font: inherit; }
   .hero h1 { font-size: clamp(48px, 8vw, 72px); }
   .particle-frame { width: 100%; }
   .workspace-grid { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns:1fr; }
+  .metric-chart-wrap { height:240px; }
 }
 
 @media (max-width: 860px) {
@@ -191,9 +202,14 @@ button, input { font: inherit; }
   .landing-steps li { min-height: 64px; border-bottom: 1px solid var(--line); }
   .landing-steps li:last-child { border-bottom: 0; }
   .page { padding-block: 48px; }
+  .page h1 { font-size:36px; max-width:100%; overflow-wrap:anywhere; }
   .workspace-page { padding-block: 48px 64px; }
   .workspace-grid { margin-top: 24px; }
   .workspace-panel { min-height: 300px; padding: 24px 16px; }
+  .metrics-grid { width:100%; }
+  .metric-chart-wrap { height:220px; }
+  .confusion-grid { grid-template-columns:34px repeat(7, minmax(28px, 1fr)); gap:2px; }
+  .confusion-cell { min-width:28px; min-height:28px; font-size:10px; }
   .footer-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 

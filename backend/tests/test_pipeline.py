@@ -69,14 +69,9 @@ def test_rgb_upload_bytes_shape():
 
 
 def test_genuine_roc_points_are_present():
-    truth = np.asarray([0, 0, 1, 1], dtype=np.int64)
-    probabilities = np.asarray([
-        [0.9, 0.1],
-        [0.8, 0.2],
-        [0.3, 0.7],
-        [0.2, 0.8],
-    ], dtype=np.float64)
-    probabilities = np.pad(probabilities, ((0, 0), (0, 5)), mode="constant")
+    truth = np.asarray([0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6], dtype=np.int64)
+    probabilities = np.eye(7, dtype=np.float64)
+    probabilities = np.vstack([probabilities, probabilities])
     metrics = evaluate_predictions(
         truth,
         probabilities,

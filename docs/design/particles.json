@@ -1,0 +1,14 @@
+{
+  "size": 960,
+  "fps": 24,
+  "seconds": 8,
+  "seed": 335,
+  "rings": 112,
+  "dotsPerRing": 400,
+  "dust": 3600,
+  "radius": 268,
+  "thickness": 74,
+  "twist": 0.43,
+  "background": "#07121d",
+  "palette": ["#4167fe", "#199aff", "#2deccc", "#a7ffeb"]
+}

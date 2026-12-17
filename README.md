@@ -113,3 +113,5 @@ Start with the [project plan](PROJECT_PLAN.md), [collaboration instructions](AGE
 [progress](docs/PROGRESS.md) and [first implementation prompt](docs/PROMPT_01.md).
 
 The [ISAC-GROUP gesture dataset](https://github.com/ISAC-GROUP/ISAC-Gesture) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The planned pipeline converts spectrograms to normalized, background-corrected feature maps. The team will acknowledge dataset authors, libraries and assistance from Codex and Antigravity in the final report.
+
+Database setup is documented in [MongoDB Atlas setup](docs/ATLAS_SETUP.md). The public repository contains only safe placeholders. Never commit a real Atlas URI, password, JWT secret or uploaded input.

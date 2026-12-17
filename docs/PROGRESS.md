@@ -4,6 +4,8 @@
 
 Codex initialized the public repository and recorded the team, scope, architecture, AI pipeline and review workflow. The source notebook, report and semester requirements were inspected. The pinned dataset tree contains 1,820 gesture PNGs. The local GPU was detected. CUDA training, model recovery and application tests are pending.
 
+The free MongoDB Atlas cluster `dopplr-cluster` is now active in AWS Mumbai. A database-scoped `dopplr_app` user was created with `readWrite` access to `dopplr`, the current workstation IP was added to the access list, and FastAPI verified the connection with a successful ping. The real URI remains in ignored `backend/.env`.
+
 | Phase | Status |
 | --- | --- |
 | 1 Foundation | Complete |

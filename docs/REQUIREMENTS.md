@@ -71,7 +71,7 @@
 | Evidence | Status |
 | --- | --- |
 | README setup and team details | In progress |
-| Three real screenshots | Pending after UI verification |
-| Measured model metrics | Pending real training |
+| Three real screenshots | Captured, replace clipped views after layout fixes |
+| Measured model metrics | Verified custom CNN accuracy 351/364, refresh final chart evidence |
 | Report and viva guide | Pending |
 | Clean checkout and full test suite | Foundation checks pending |

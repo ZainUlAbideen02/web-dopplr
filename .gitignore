@@ -31,6 +31,8 @@ __pycache__/
 DOPPLR.ipynb
 DOPPLR.pdf
 Semester Project Requirements*.docx
+!docs/research/DOPPLR.ipynb
+!docs/research/DOPPLR.pdf
 .ipynb_checkpoints/
 backend/data/
 backend/artifacts/
@@ -48,6 +50,8 @@ dopplr_outputs/
 *.zip
 *.csv
 *.jsonl
+docs/research/*.docx
+docs/research/**/*.docx
 **/custom_cnn.ts
 **/efficientnet_b0.ts
 

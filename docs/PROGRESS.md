@@ -7,7 +7,7 @@ Codex initialized the public repository and recorded the team, scope, architectu
 | Phase | Status |
 | --- | --- |
 | 1 Foundation | Complete |
-| 2 Backend and security | Pending |
+| 2 Backend and security | Implementation complete; final commit and review pending |
 | 3 AI pipeline | Pending |
 | 4 Main frontend | Pending |
 | 5 Advanced integration | Pending |
@@ -83,3 +83,43 @@ cd ..\services\reports
 npm test
 npm run build
 ```
+
+## Phase 2 — Backend, security and particle direction
+
+### Delivered
+
+- Replaced the static landing visual with the supplied DOPPLR particle poster and
+  one-size-at-a-time MP4 playback.
+- Added an accessible mobile navigation disclosure with Escape and route handling.
+- Added MongoDB settings, bounded clients, unique-email indexes and owner/time indexes.
+- Added Argon2id password hashing, OAuth2 form login, 20-minute signed JWTs and
+  generic login failures.
+- Added current-user and administrator dependencies, account disablement, role
+  changes and last-active-admin protection.
+- Added owner-scoped history and saved-analysis CRUD.
+- Protected prediction and metrics routes with honest 503 unavailable responses.
+- Replaced the Express export stub with bearer-forwarded CSV history exports.
+- Sanitized and published only the approved notebook and PDF copies.
+
+### Validation
+
+| Check | Result |
+| --- | --- |
+| Backend pytest | 10 passed; 1 real-Mongo test skipped because TEST_MONGO_URI is absent |
+| Frontend lint | Passed |
+| Frontend production build | Passed |
+| Reports tests | 3 passed, including CSV injection escaping |
+| Reports TypeScript build | Passed |
+| Desktop and phone visual smoke | Passed at 360, 390, 768 and 1440 px |
+| Particle playback | Passed: 480 MP4 at narrow widths, 768 MP4 at desktop, readyState 4 |
+| Mobile menu | Passed: keyboard Escape closes menu and focus returns |
+| Live API registration/login | Passed with isolated mongomock service |
+| Live authenticated CSV export | Passed |
+| Real MongoDB integration | Blocked: no mongod, mongosh or Docker runtime on this workstation |
+
+### Blockers
+
+- A real MongoDB daemon or Atlas URI is not available in the local environment.
+  Database tests use isolated in-memory mongomock state; no production data is used.
+- CUDA model deployment remains outside Phase 2 and is intentionally unavailable.
+- Real MongoDB integration is skipped until a daemon or Atlas URI is provided.

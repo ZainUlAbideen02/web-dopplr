@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -16,10 +18,23 @@ export default function LoginPage() {
       return;
     }
     if (password.length < 12) {
-      setError("Sign-in password validation requires at least 12 characters.");
+      setError("Password must contain at least 12 characters.");
       return;
     }
-    setError("Authentication will be connected in Phase 2.");
+    const form = new URLSearchParams({ username: email, password });
+    fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"}/token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form,
+    }).then(async (response) => {
+      const body = await response.json();
+      if (!response.ok) {
+        setError(body.detail ?? "Invalid email or password.");
+        return;
+      }
+      localStorage.setItem("dopplr_token", body.access_token);
+      router.push("/workspace");
+    }).catch(() => setError("The authentication service is unavailable."));
   }
 
   return (

@@ -43,3 +43,11 @@ Artifacts will contain class order, preprocessing settings, split identity, vers
 checksums and export metadata. FastAPI will load one validated active artifact at startup
 and return an unavailable response until an artifact exists. The original notebook's
 projection factor of 50 is never used for actual counts.
+
+## Authentication and ownership
+
+MongoDB stores normalized email addresses and Argon2id password hashes. JWT access
+tokens contain user ID and role and expire after 20 minutes. FastAPI verifies account
+existence and status on every protected request. Saved analyses and prediction history
+always include an owner ObjectId and are queried with owner filters. Express never
+has MongoDB or JWT secrets and only forwards caller credentials to `/history`.

@@ -18,8 +18,8 @@
 | Tailwind CSS | frontend/src/app/globals.css | Complete |
 | Reusable functional components | 7 components under frontend/src/components | Complete |
 | Custom hook | frontend/src/hooks/use-service-health.ts | Complete |
-| useState and useEffect | login and service hook | Complete |
-| Controlled form and validation | /login | Complete foundation |
+| useState and useEffect | login/register/workspace and particle playback | Complete |
+| Controlled form and validation | /login and /register | Complete |
 | Loading, empty, success and error states | UI pattern required in future API integrations | Planned |
 | Keyed lists | Future history and chart views | Planned |
 | Responsive phone and desktop layout | CSS breakpoints and browser validation | Complete foundation |
@@ -27,7 +27,7 @@
 | Model documentation SSG/SSR | /model static route | Complete |
 | Public research ISR | /research revalidate 3600 | Complete |
 | Private route redirect | dashboard, workspace, history, metrics, profile and admin redirect to /login | Complete foundation |
-| 3 live model charts | Classification workspace uses Recharts in later phase | Planned |
+| 3 live model charts | Protected metrics integration begins in later phase | Planned |
 | Confusion matrix, ROC curve and summary chart | /metrics API integration | Planned |
 
 ## Tier B — FastAPI and AI pipeline
@@ -55,15 +55,15 @@
 
 | Requirement | Evidence | Status |
 | --- | --- | --- |
-| Argon2id passwords | Phase 2 implementation | Planned |
-| OAuth2 password flow and JWT | Phase 2 implementation | Planned |
-| 20-minute access token | Project plan | Planned |
-| Protected dependencies and 401/403 behavior | Phase 2 implementation | Planned |
-| User and admin roles | Phase 2 implementation | Planned |
+| Argon2id passwords | Argon2id PasswordHasher in FastAPI | Complete |
+| OAuth2 password flow and JWT | POST /token and Bearer dependencies | Complete |
+| 20-minute access token | JWT setting, default 20 minutes | Complete |
+| Protected dependencies and 401/403 behavior | FastAPI current-user and admin dependencies | Complete |
+| User and admin roles | Server-assigned registration role and admin routes | Complete |
 | Frontend-only CORS origin | FastAPI and Express configuration | Complete foundation |
 | Safe environment templates | root services .env.example | Complete |
 | Express TypeScript reports | services/reports | Complete foundation |
-| Express exports authenticated | /exports reserved 501 | Phase 2 |
+| Express exports authenticated | /exports forwards bearer credentials to FastAPI /history | Complete |
 | Express has no Mongo or JWT secrets | Architecture boundary | Complete |
 
 ## Final submission evidence

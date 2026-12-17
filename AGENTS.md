@@ -9,3 +9,8 @@ Antigravity implements the current numbered prompt. Codex reviews the pushed cha
 5. Codex fetches and fast-forwards, checks the actual diff and tests against the plan, then provides one prompt combining fixes with the next phase. The user relays prompts between agents.
 
 Keep credentials, source documents, machine-specific paths, uploaded images, raw data and weights out of this public repository. Include safe environment templates and reproducible setup instructions. Do not fabricate metrics, approvals or successful checks.
+
+Sanitized copies of the approved DOPPLR notebook and PDF may be committed under
+`docs/research/`. Preserve the original classroom report meaning, remove absolute
+paths, credential-like metadata, notebook outputs and execution state, and never
+commit the semester requirements DOCX or private source references.

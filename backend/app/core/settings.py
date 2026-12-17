@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     mongo_timeout_ms: int = Field(default=1500, ge=50, le=10000)
     model_path: str = "artifacts/active_model.ts"
     jwt_secret: str = ""
+    jwt_algorithm: str = "HS256"
+    access_token_minutes: int = Field(default=20, ge=5, le=60)
+    test_mongo_uri: str = ""
 
 
 @lru_cache

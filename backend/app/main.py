@@ -1,34 +1,75 @@
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import uvicorn
-from fastapi import FastAPI, Request
+from bson import ObjectId
+from fastapi import Depends, FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pymongo.errors import PyMongoError
+from fastapi.security import OAuth2PasswordRequestForm
+from pymongo import ASCENDING, DESCENDING
+from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from app.core.settings import get_settings
-from app.db.mongo import create_mongo_client
+from app.core.security import (
+    create_access_token,
+    get_current_user,
+    hash_password,
+    normalize_email,
+    password_error,
+    require_admin,
+    verify_password,
+)
+from app.db.mongo import create_mongo_client, create_test_database, get_database
+from app.schemas.analyses import AnalysisCreate, AnalysisResponse, AnalysisUpdate
+from app.schemas.auth import RegisterRequest, TokenResponse, UserResponse
 from app.schemas.common import HealthResponse, ReadyDependency, ReadyResponse
 
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     settings = get_settings()
-    application.state.mongo_client = create_mongo_client(settings.mongo_uri, settings.mongo_timeout_ms)
+    if settings.mongo_uri.startswith("mongomock://"):
+        application.state.mongo_db = create_test_database()
+    else:
+        application.state.mongo_client = create_mongo_client(
+            settings.mongo_uri, settings.mongo_timeout_ms
+        )
+        application.state.mongo_db = get_database(
+            application.state.mongo_client, settings.mongo_database
+        )
+    database = application.state.mongo_db
+    database.users.create_index([("email", ASCENDING)], unique=True)
+    database.prediction_logs.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)])
+    database.analyses.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)])
+    database.admin_actions.create_index([("created_at", DESCENDING)])
     try:
         yield
     finally:
-        application.state.mongo_client.close()
+        if hasattr(application.state, "mongo_client"):
+            application.state.mongo_client.close()
 
 
-app = FastAPI(title="DOPPLR API", version="0.1.0",
-              description="Secure acoustic gesture analysis service", lifespan=lifespan)
+app = FastAPI(
+    title="DOPPLR API",
+    version="0.2.0",
+    description="Secure acoustic gesture analysis service",
+    lifespan=lifespan,
+)
 settings = get_settings()
-app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin],
-                   allow_credentials=True, allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-                   allow_headers=["Authorization", "Content-Type", "Accept"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.frontend_origin],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
+)
+
+
+def database(request: Request):
+    return request.app.state.mongo_db
 
 
 @app.exception_handler(PyMongoError)
@@ -42,32 +83,337 @@ async def unexpected_error_handler(request: Request, exc: Exception) -> JSONResp
 
 
 @app.get("/health", response_model=HealthResponse)
-async def health() -> HealthResponse:
+def health() -> HealthResponse:
     return HealthResponse(status="alive", service=settings.app_name)
 
 
 @app.get("/ready", response_model=ReadyResponse)
-async def ready() -> Any:
+def ready(request: Request) -> Any:
     mongo_status = "ready"
     mongo_detail = "reachable"
     try:
-        app.state.mongo_client.admin.command("ping", maxTimeMS=settings.mongo_timeout_ms)
+        if hasattr(request.app.state, "mongo_client"):
+            request.app.state.mongo_client.admin.command(
+                "ping", maxTimeMS=settings.mongo_timeout_ms
+            )
+        else:
+            request.app.state.mongo_db.command("ping")
     except PyMongoError:
         mongo_status = "unavailable"
         mongo_detail = "not reachable"
 
     model_status = "missing"
-    model_detail = "not configured for Phase 1"
+    model_detail = "no verified active model in Phase 2"
     if Path(settings.model_path).is_file():
-        model_status = "ready"
-        model_detail = "artifact present"
+        model_status = "unverified"
+        model_detail = "artifact present but model verification belongs to Phase 3"
 
-    response = ReadyResponse(status="ready" if mongo_status == "ready" else "degraded",
-                             dependencies={"mongo": ReadyDependency(status=mongo_status, detail=mongo_detail),
-                                           "model": ReadyDependency(status=model_status, detail=model_detail)})
-    if mongo_status != "ready":
+    response = ReadyResponse(
+        status="ready" if mongo_status == "ready" and model_status == "ready" else "degraded",
+        dependencies={
+            "mongo": ReadyDependency(status=mongo_status, detail=mongo_detail),
+            "model": ReadyDependency(status=model_status, detail=model_detail),
+        },
+    )
+    if mongo_status != "ready" or model_status != "ready":
         return JSONResponse(status_code=503, content=response.model_dump())
     return response
+
+
+@app.post("/register", response_model=UserResponse, status_code=201)
+def register(payload: RegisterRequest, request: Request):
+    if len(settings.jwt_secret) < 32:
+        return JSONResponse(status_code=500, content={"detail": "Authentication is not configured."})
+    message = password_error(payload.password)
+    if message:
+        return JSONResponse(status_code=422, content={"detail": message})
+    email = normalize_email(str(payload.email))
+    database_state = database(request)
+    now = datetime.now(timezone.utc)
+    document = {
+        "email": email,
+        "password_hash": hash_password(payload.password),
+        "role": "user",
+        "disabled": False,
+        "created_at": now,
+        "updated_at": now,
+    }
+    try:
+        result = database_state.users.insert_one(document)
+    except DuplicateKeyError:
+        return JSONResponse(status_code=409, content={"detail": "An account with that email already exists."})
+    return UserResponse(id=str(result.inserted_id), email=email, role="user", disabled=False)
+
+
+@app.post("/token", response_model=TokenResponse)
+def login(form: OAuth2PasswordRequestForm = Depends(), request: Request = None):
+    if len(settings.jwt_secret) < 32:
+        return JSONResponse(status_code=500, content={"detail": "Authentication is not configured."})
+    database_state = database(request)
+    email = normalize_email(form.username)
+    document = database_state.users.find_one({"email": email})
+    if (
+        not document
+        or document.get("disabled", False)
+        or not verify_password(form.password, document["password_hash"])
+    ):
+        return JSONResponse(status_code=401, content={"detail": "Invalid email or password."})
+    token = create_access_token(str(document["_id"]), document["role"])
+    return TokenResponse(access_token=token, expires_in=settings.access_token_minutes * 60)
+
+
+@app.get("/users/me", response_model=UserResponse)
+def users_me(user: dict[str, Any] = Depends(get_current_user)):
+    return UserResponse(
+        id=str(user["_id"]),
+        email=user["email"],
+        role=user["role"],
+        disabled=user["disabled"],
+    )
+
+
+def analysis_response(document: dict[str, Any]) -> AnalysisResponse:
+    return AnalysisResponse(
+        id=str(document["_id"]),
+        title=document["title"],
+        notes=document.get("notes", ""),
+        owner_id=str(document["owner_id"]),
+        prediction_id=document.get("prediction_id"),
+        created_at=document["created_at"],
+        updated_at=document["updated_at"],
+    )
+
+
+@app.get("/history")
+def history(
+    request: Request,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    user: dict[str, Any] = Depends(get_current_user),
+):
+    cursor = database(request).prediction_logs.find(
+        {"owner_id": user["_id"]}
+    ).sort("created_at", DESCENDING).skip((page - 1) * page_size).limit(page_size)
+    items = []
+    for document in cursor:
+        items.append({
+            "id": str(document["_id"]),
+            "owner_id": str(document["owner_id"]),
+            "input_reference": document.get("input_reference"),
+            "input_hash": document.get("input_hash"),
+            "class_id": document["class_id"],
+            "confidence": document["confidence"],
+            "scores": document["scores"],
+            "model_version": document["model_version"],
+            "created_at": document["created_at"].isoformat(),
+        })
+    total = database(request).prediction_logs.count_documents({"owner_id": user["_id"]})
+    return {"items": items, "page": page, "page_size": page_size, "total": total}
+
+
+@app.get("/analyses")
+def list_analyses(
+    request: Request,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    user: dict[str, Any] = Depends(get_current_user),
+):
+    cursor = database(request).analyses.find({"owner_id": user["_id"]}).sort(
+        "created_at", DESCENDING
+    ).skip((page - 1) * page_size).limit(page_size)
+    items = [analysis_response(document) for document in cursor]
+    total = database(request).analyses.count_documents({"owner_id": user["_id"]})
+    return {"items": items, "page": page, "page_size": page_size, "total": total}
+
+
+@app.post("/analyses", response_model=AnalysisResponse, status_code=201)
+def create_analysis(
+    payload: AnalysisCreate,
+    request: Request,
+    user: dict[str, Any] = Depends(get_current_user),
+):
+    if payload.prediction_id:
+        try:
+            prediction_id = ObjectId(payload.prediction_id)
+        except Exception:
+            return JSONResponse(status_code=422, content={"detail": "Invalid prediction ID."})
+        prediction = database(request).prediction_logs.find_one({
+            "_id": prediction_id,
+            "owner_id": user["_id"],
+        })
+        if not prediction:
+            return JSONResponse(status_code=400, content={"detail": "Prediction reference is unavailable."})
+    now = datetime.now(timezone.utc)
+    document = {
+        "title": payload.title,
+        "notes": payload.notes,
+        "owner_id": user["_id"],
+        "prediction_id": payload.prediction_id,
+        "created_at": now,
+        "updated_at": now,
+    }
+    result = database(request).analyses.insert_one(document)
+    document["_id"] = result.inserted_id
+    return analysis_response(document)
+
+
+def owned_analysis(request: Request, analysis_id: str, user: dict[str, Any]):
+    try:
+        object_id = ObjectId(analysis_id)
+    except Exception:
+        return None
+    return database(request).analyses.find_one({"_id": object_id, "owner_id": user["_id"]})
+
+
+@app.get("/analyses/{analysis_id}", response_model=AnalysisResponse)
+def get_analysis(analysis_id: str, request: Request, user: dict[str, Any] = Depends(get_current_user)):
+    document = owned_analysis(request, analysis_id, user)
+    if document is None:
+        return JSONResponse(status_code=404, content={"detail": "Analysis not found."})
+    return analysis_response(document)
+
+
+@app.put("/analyses/{analysis_id}", response_model=AnalysisResponse)
+def update_analysis(
+    analysis_id: str,
+    payload: AnalysisUpdate,
+    request: Request,
+    user: dict[str, Any] = Depends(get_current_user),
+):
+    document = owned_analysis(request, analysis_id, user)
+    if document is None:
+        return JSONResponse(status_code=404, content={"detail": "Analysis not found."})
+    changes = {}
+    if payload.title is not None:
+        changes["title"] = payload.title
+    if payload.notes is not None:
+        changes["notes"] = payload.notes
+    if payload.prediction_id is not None:
+        try:
+            prediction_id = ObjectId(payload.prediction_id)
+        except Exception:
+            return JSONResponse(status_code=422, content={"detail": "Invalid prediction ID."})
+        prediction = database(request).prediction_logs.find_one({
+            "_id": prediction_id,
+            "owner_id": user["_id"],
+        })
+        if not prediction:
+            return JSONResponse(status_code=400, content={"detail": "Prediction reference is unavailable."})
+        changes["prediction_id"] = payload.prediction_id
+    changes["updated_at"] = datetime.now(timezone.utc)
+    database(request).analyses.update_one({"_id": document["_id"]}, {"$set": changes})
+    document.update(changes)
+    return analysis_response(document)
+
+
+@app.delete("/analyses/{analysis_id}", status_code=204)
+def delete_analysis(analysis_id: str, request: Request, user: dict[str, Any] = Depends(get_current_user)):
+    document = owned_analysis(request, analysis_id, user)
+    if document is None:
+        return JSONResponse(status_code=404, content={"detail": "Analysis not found."})
+    database(request).analyses.delete_one({"_id": document["_id"]})
+    return JSONResponse(status_code=204, content=None)
+
+
+@app.post("/predict")
+def predict_unavailable(user: dict[str, Any] = Depends(get_current_user)):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Prediction is unavailable until a verified model is deployed in Phase 3."},
+    )
+
+
+@app.get("/metrics")
+def metrics_unavailable(user: dict[str, Any] = Depends(get_current_user)):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Held-out metrics are unavailable until a model is evaluated in Phase 3."},
+    )
+
+
+@app.get("/admin/users")
+def list_users(
+    request: Request,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    admin: dict[str, Any] = Depends(require_admin),
+):
+    cursor = database(request).users.find({}, {"password_hash": 0}).sort(
+        "created_at", DESCENDING
+    ).skip((page - 1) * page_size).limit(page_size)
+    users = [{
+        "id": str(document["_id"]),
+        "email": document["email"],
+        "role": document["role"],
+        "disabled": document.get("disabled", False),
+        "created_at": document["created_at"].isoformat(),
+    } for document in cursor]
+    total = database(request).users.count_documents({})
+    return {"items": users, "page": page, "page_size": page_size, "total": total}
+
+
+@app.put("/admin/users/{user_id}")
+def update_user(
+    user_id: str,
+    payload: dict[str, Any],
+    request: Request,
+    admin: dict[str, Any] = Depends(require_admin),
+):
+    try:
+        object_id = ObjectId(user_id)
+    except Exception:
+        return JSONResponse(status_code=422, content={"detail": "Invalid user ID."})
+    target = database(request).users.find_one({"_id": object_id})
+    if not target:
+        return JSONResponse(status_code=404, content={"detail": "User not found."})
+    changes = {}
+    if "disabled" in payload:
+        if not isinstance(payload["disabled"], bool):
+            return JSONResponse(status_code=422, content={"detail": "disabled must be boolean."})
+        changes["disabled"] = payload["disabled"]
+    if "role" in payload:
+        if payload["role"] not in {"user", "admin"}:
+            return JSONResponse(status_code=422, content={"detail": "Invalid role."})
+        changes["role"] = payload["role"]
+    if changes.get("role") == "user" or changes.get("disabled") is True:
+        active_admins = database(request).users.count_documents({
+            "role": "admin",
+            "disabled": False,
+        })
+        if target["role"] == "admin" and not target.get("disabled", False) and active_admins <= 1:
+            return JSONResponse(status_code=409, content={"detail": "The last active administrator cannot be changed."})
+    changes["updated_at"] = datetime.now(timezone.utc)
+    database(request).users.update_one({"_id": object_id}, {"$set": changes})
+    database(request).admin_actions.insert_one({
+        "actor_id": admin["_id"],
+        "action": "update_user",
+        "target_id": object_id,
+        "changes": changes,
+        "created_at": datetime.now(timezone.utc),
+    })
+    target.update(changes)
+    return {"id": str(target["_id"]), "email": target["email"], "role": target["role"], "disabled": target["disabled"]}
+
+
+@app.get("/admin/logs")
+def admin_logs(
+    request: Request,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    admin: dict[str, Any] = Depends(require_admin),
+):
+    cursor = database(request).admin_actions.find().sort(
+        "created_at", DESCENDING
+    ).skip((page - 1) * page_size).limit(page_size)
+    items = [{
+        "id": str(document["_id"]),
+        "actor_id": str(document["actor_id"]),
+        "action": document["action"],
+        "target_id": str(document["target_id"]),
+        "created_at": document["created_at"].isoformat(),
+    } for document in cursor]
+    total = database(request).admin_actions.count_documents({})
+    return {"items": items, "page": page, "page_size": page_size, "total": total}
 
 
 def main() -> None:

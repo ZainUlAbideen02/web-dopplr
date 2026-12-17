@@ -8,14 +8,19 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "email-validator>=2.4.0",
     "fastapi>=0.168.1",
+    "passlib[argon2]>=1.9.6",
     "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
     "pymongo>=4.20.3",
+    "python-multipart>=0.0.36",
     "uvicorn>=0.58.0",
 ]
 
 [project.scripts]
 backend = "app.main:main"
+dopplr-admin = "app.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]
@@ -24,6 +29,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
+    "mongomock>=4.3.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
 ]

@@ -63,6 +63,17 @@ Invoke-RestMethod http://127.0.0.1:8000/ready
 Invoke-RestMethod http://127.0.0.1:4000/health
 ```
 
+Set `JWT_SECRET` to at least 32 random characters before authentication. Use an isolated
+MongoDB database for tests and never production data.
+
+Create an administrator through the interactive command (no default password):
+
+```powershell
+cd backend
+$env:JWT_SECRET="replace-with-a-long-random-secret"
+uv run dopplr-admin bootstrap-admin --email admin@example.com
+```
+
 ## Local checks
 
 ```powershell
@@ -85,6 +96,15 @@ The original references are kept outside Git. The pinned ISAC-Gesture revision i
 train a model. A local RTX 3060 (12 GB) and NVIDIA driver 616.92 were detected. Phase 3 requires
 a CUDA-enabled PyTorch build; the Python 3.11 CPU environment currently reports CUDA unavailable.
 There is no instructor approval evidence in the repository, so no approval is asserted.
+
+## Reviewed research references
+
+Sanitized copies of [DOPPLR.ipynb](docs/research/DOPPLR.ipynb) and
+[DOPPLR.pdf](docs/research/DOPPLR.pdf) are documented in
+[docs/research/README.md](docs/research/README.md). Notebook outputs and local paths
+were removed. The original notebook's 50x presentation factor is not a real inventory;
+the pinned gesture inventory is 1,820 actual images. Historical notebook accuracy
+numbers are not current model results.
 
 ## Reference
 

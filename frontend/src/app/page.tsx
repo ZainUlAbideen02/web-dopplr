@@ -1,9 +1,6 @@
-import { Activity, Braces, ShieldCheck } from "lucide-react";
-import { FeatureCard } from "@/components/feature-card";
-import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
-import { SectionHeading } from "@/components/section-heading";
-import { SpectrogramVisual } from "@/components/spectrogram-visual";
+import { Footer } from "@/components/footer";
+import { ParticleHero } from "@/components/particle-hero";
 
 export default function Home() {
   return (
@@ -12,45 +9,24 @@ export default function Home() {
       <main>
         <div className="container">
           <section className="hero" aria-labelledby="hero-title">
-            <div>
-              <div className="eyebrow">Acoustic gesture intelligence</div>
-              <h1 id="hero-title">Sound leaves a shape. <span>DOPPLR reads it.</span></h1>
-              <p className="hero-copy">
-                An end-to-end academic application for recognizing presegmented Doppler
-                spectrograms with PyTorch, FastAPI and MongoDB.
-              </p>
+            <div className="hero-copy-block">
+              <div className="eyebrow">Acoustic gesture recognition</div>
+              <h1 id="hero-title">See sound.<br />Read motion.</h1>
+              <p className="hero-copy">Upload an acoustic spectrogram to classify a hand gesture with deep learning.</p>
               <div className="hero-actions">
-                <a className="button button-primary" href="/model">Explore the model</a>
-                <a className="button button-secondary" href="/research">Review the research</a>
+                <a className="button button-primary" href="/workspace">Open workspace <span aria-hidden="true">→</span></a>
               </div>
             </div>
-            <SpectrogramVisual />
+            <ParticleHero />
           </section>
         </div>
-        <section className="workflow" id="workflow">
+        <section className="workflow">
           <div className="container">
-            <SectionHeading
-              eyebrow="One coherent workflow"
-              title="From image to evidence."
-              copy="DOPPLR is being built around one protected classification workflow: upload a spectrogram, inspect the prediction and retain the analysis."
-            />
-            <div className="feature-grid">
-              <FeatureCard
-                icon={<Braces size={20} aria-hidden="true" />}
-                title="Validated input"
-                copy="Saved spectrograms are decoded, size-checked and converted into the model's documented two-channel feature contract."
-              />
-              <FeatureCard
-                icon={<Activity size={20} aria-hidden="true" />}
-                title="Measured inference"
-                copy="The future workspace will expose class probabilities and model version, never an invented or projected result."
-              />
-              <FeatureCard
-                icon={<ShieldCheck size={20} aria-hidden="true" />}
-                title="Private by design"
-                copy="Account, history and analysis operations will remain server-authorized with role checks in FastAPI."
-              />
-            </div>
+            <ol className="landing-steps" aria-label="DOPPLR workflow">
+              <li><span>01</span>Upload a spectrogram</li>
+              <li><span>02</span>Identify the gesture</li>
+              <li><span>03</span>Review class probabilities</li>
+            </ol>
           </div>
         </section>
       </main>

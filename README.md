@@ -170,7 +170,9 @@ numbers are not current model results.
 
 ![DOPPLR workspace](docs/screenshots-phase45-workspace-mobile.png)
 
-![DOPPLR landing page with the animated gesture illustration](docs/homepage.png)
+![DOPPLR landing page with the animated acoustic ring](docs/homepage.png)
+
+The homepage uses a WebGL particle field to illustrate the journey from sound to prediction. Scroll or use the bottom-left arrow to advance. **How it works** jumps to the recorded walkthrough. Pause switches to stills, which are also the default with reduced motion or data saving. The illustration and sound video can be switched in the FAQ section.
 
 ## Final submission files
 

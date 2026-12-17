@@ -23,7 +23,7 @@
 | Loading, empty, success and error states | Shared auth/API pages and workspace states | Complete |
 | Keyed lists | History and dashboard keyed lists | Complete |
 | Responsive phone and desktop layout | CSS breakpoints and browser validation at 360,390,768,1440 | Complete |
-| Landing page SSG | Static / route, animated WebP illustration, selectable particle video, five recorded chapters, test results, FAQs and shared footer. See frontend/tests/home.spec.ts | Complete |
+| Landing page SSG | Static / route with a four-scene WebGL introduction, still fallbacks, five recorded walkthrough chapters, test results, FAQ media switcher and shared footer. See frontend/tests/home.spec.ts | Complete |
 | Model documentation SSG/SSR | Static /model with layer explorer, recorded scores and technical notes | Complete |
 | Public research ISR | /research revalidates every 3,600 seconds and covers class averages, evaluation and limitations | Complete |
 | Private route redirect | dashboard, workspace, history, metrics, profile and admin redirect to /login | Complete foundation |

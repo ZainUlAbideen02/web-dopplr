@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import styles from "@/app/home.module.css";
 
@@ -73,18 +73,17 @@ export function ParticleHero() {
           </div>
         ) : (
           <div className={styles.hand}>
-            <Image src="/motion/gesture.webp" width={1402} height={1122} alt="" unoptimized priority />
+            <Image src="/motion/gesture.webp" width={1402} height={1122} alt="" unoptimized />
             <i /><i />
           </div>
         )}
       </div>
       <div className={styles.transport} data-paused={paused}>
-        <a href="#how-it-works"><ArrowDown size={16} /> Scroll to explore</a>
         <div className={styles.wave} aria-hidden="true">
           <svg viewBox="0 0 1120 48" preserveAspectRatio="none"><path d={wave} stroke="currentColor" strokeWidth="2" /></svg>
         </div>
         <button type="button" onClick={() => setPaused(value => !value)}
-          aria-label={paused ? "Play animation" : "Pause animation"}>
+          aria-label={paused ? "Play illustration" : "Pause illustration"}>
           {paused ? <Play size={15} /> : <Pause size={15} />}
         </button>
         <span aria-live="polite">{sound ? "02" : "01"} <span>/ 02</span></span>

@@ -1,7 +1,8 @@
-import { ArrowUpRight, CirclePlay, Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { ParticleHero } from "@/components/particle-hero";
+import { SignalStory } from "@/components/signal-story";
 import { Walkthrough } from "@/components/walkthrough";
 import styles from "./home.module.css";
 
@@ -14,21 +15,10 @@ const questions = [
 
 export default function Home() {
   return (
-    <div className="shell">
+    <div className={`shell ${styles.landing}`}>
       <Navbar />
       <main className={styles.home}>
-        <section className={`container ${styles.hero}`} aria-labelledby="hero-title">
-          <div className={styles.intro}>
-            <p className={styles.kicker}>Acoustic gesture recognition</p>
-            <h1 id="hero-title">See sound.<br />Read <span className="teal-word">motion.</span></h1>
-            <p className={styles.lead}>Upload a spectrogram and let a neural network identify the hand gesture behind the sound.</p>
-            <div className={styles.actions}>
-              <a className="button button-primary" href="/workspace">Open workspace <ArrowUpRight size={20} /></a>
-              <a href="#how-it-works"><CirclePlay size={22} strokeWidth={1.6} />How it works</a>
-            </div>
-          </div>
-          <ParticleHero />
-        </section>
+        <SignalStory />
         <Walkthrough />
         <section className={`container ${styles.section}`} id="results" aria-labelledby="results-title">
           <div>
@@ -53,6 +43,7 @@ export default function Home() {
           <div>
             <p className={styles.kicker}>FAQ</p>
             <h2 id="faq-title">Before you <span className="teal-word">start.</span></h2>
+            <ParticleHero />
           </div>
           <div className={styles.faq}>
             {questions.map(([question, answer]) => (

@@ -1,0 +1,48 @@
+.account {
+  min-height: max(700px, calc(100svh - 90px));
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: clip;
+  padding: 64px 20px;
+  font: 16px/1.55 var(--font-sans), sans-serif;
+  isolation: isolate;
+}
+.account::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/motion/field-0.webp) center / min(1580px, 164vw) 106% no-repeat;
+  mask-image: linear-gradient(transparent, var(--ink) 20% 80%, transparent);
+  z-index: -1;
+}
+.account > div { width: min(380px, 100%); }
+.account h1 { font-size: clamp(40px, 5vw, 60px); font-weight: 450; line-height: 1.06; letter-spacing: -.055em; text-align: center; }
+.account h1 span, .account a { color: var(--accent); }
+.account a { display: inline-flex; gap: 2px; align-items: center; font-weight: 550; }
+.account a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.account p { text-align: center; color: rgb(232 228 211 / 80%); font-size: 15px; margin-top: 16px; }
+.account form { margin: 32px 0 24px; }
+.account label { font-size: 14px; }
+.account input {
+  display: block;
+  width: 100%;
+  margin: 7px 0 18px;
+  border: 1px solid rgb(232 228 211 / 24%);
+  background: rgb(232 228 211 / 4%);
+  border-radius: 12px;
+  padding: 13px 16px;
+}
+.account button { width: 100%; font-weight: 550; border-radius: 60px; cursor: pointer; margin-top: 8px; min-height: 52px; }
+@media (max-width: 620px) {
+  .account { min-height: max(620px, calc(100svh - 80px)); }
+  .account::before {
+    background-image: url(/motion/field-0-phone.webp);
+    background-size: 134% 124%;
+    mask-image: linear-gradient(transparent, var(--ink) 7%, transparent 26% 76%, var(--ink) 94%, transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .account::before { animation: arrive 3s ease-out both; }
+}
+@keyframes arrive { from { opacity: .25; transform: scale(1.16) rotate(-8deg); } }

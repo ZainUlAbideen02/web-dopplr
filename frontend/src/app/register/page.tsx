@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
+import { Account } from "@/components/account";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -28,21 +27,15 @@ export default function RegisterPage() {
     }
   }
   return (
-    <div className="shell">
-      <Navbar />
-      <main className="container page">
-        <div className="eyebrow">Account access</div>
-        <h1>Create account</h1>
-        <form className="phase-panel" onSubmit={submit}>
-          <label htmlFor="register-email">Email</label>
-          <input id="register-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-          <label htmlFor="register-password">Password</label>
-          <input id="register-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={12} required />
-          <button className="button button-primary" type="submit">Create account</button>
-          {message && <p role="alert" className="page-copy">{message}</p>}
-        </form>
-      </main>
-      <Footer />
-    </div>
+    <Account register>
+      <form onSubmit={submit}>
+        <label htmlFor="register-email">Email</label>
+        <input id="register-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <label htmlFor="register-password">Password</label>
+        <input id="register-password" type="password" autoComplete="new-password" placeholder="At least 12 characters" value={password} onChange={(event) => setPassword(event.target.value)} minLength={12} required />
+        <button className="button button-primary" type="submit">Create account</button>
+        {message && <p role="alert">{message}</p>}
+      </form>
+    </Account>
   );
 }

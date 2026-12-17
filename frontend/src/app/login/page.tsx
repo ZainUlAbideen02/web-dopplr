@@ -3,8 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
+import { Account } from "@/components/account";
 
 function LoginContent() {
   const router = useRouter();
@@ -42,24 +41,16 @@ function LoginContent() {
   }
 
   return (
-    <div className="shell">
-      <Navbar />
-      <main className="container page">
-        <div className="eyebrow">Account access</div>
-        <h1>Sign in</h1>
-        <form onSubmit={submit} className="phase-panel" noValidate>
-          <label htmlFor="email">Email</label>
-          <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)}
-            style={{ display:"block", width:"100%", margin:"8px 0 18px", padding:"12px", borderRadius:"8px", border:"1px solid var(--line)", background:"var(--ink)", color:"var(--heading)" }} />
-          <label htmlFor="password">Password</label>
-          <input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)}
-            style={{ display:"block", width:"100%", margin:"8px 0 18px", padding:"12px", borderRadius:"8px", border:"1px solid var(--line)", background:"var(--ink)", color:"var(--heading)" }} />
-          <button className="button button-primary" type="submit">Continue</button>
-          {error && <p role="alert" className="page-copy" style={{ marginTop:"16px" }}>{error}</p>}
-        </form>
-      </main>
-      <Footer />
-    </div>
+    <Account>
+      <form onSubmit={submit} noValidate>
+        <label htmlFor="email">Email</label>
+        <input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+        <label htmlFor="password">Password</label>
+        <input id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+        <button className="button button-primary" type="submit">Continue</button>
+        {error && <p role="alert">{error}</p>}
+      </form>
+    </Account>
   );
 }
 

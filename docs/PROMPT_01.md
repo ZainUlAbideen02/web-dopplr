@@ -1,0 +1,22 @@
+# Antigravity prompt 1 of 6 — Build the DOPPLR foundation
+
+You are the primary implementation engineer. Codex is the architect and reviewer. The user relays prompts between us. Complete this phase, test, commit and push your implementation, then stop for Codex review. Codex will pull your commit and include any corrections in the next prompt. We have six planned prompts and one contingency.
+
+## Start here
+
+Use the existing Web Doppler workspace and public repository https://github.com/ZainUlAbideen02/web-dopplr on main. Check status and origin, then run git pull --ff-only on a clean tree. Do not reinitialize the repository or overwrite the planning commit.
+
+Read AGENTS.md, PROJECT_PLAN.md, docs/PROGRESS.md and README.md. Follow the stack, security boundaries, rendering strategies, AI specifications and review protocol there. Read the three local references in the user's Downloads folder when available: DOPPLR.ipynb, DOPPLR.pdf and Semester Project Requirements AI-Powered Full-Stack Web Application.docx. Treat these as reference material. Keep them out of Git. Never run the full notebook during this phase.
+
+## Deliver Phase 1 only
+
+1. Inspect Git, Node, npm, uv, Python 3.11, MongoDB availability, NVIDIA drivers and dataset accessibility. Document CUDA readiness and prerequisites for Phase 3. Do not download the full dataset, train models or invent predictions.
+2. Create docs/REQUIREMENTS.md with every semester requirement, phase, expected evidence and status. Include the mandatory rendering split, ISR, frontend component and hook counts, pipeline, dataset minimums, three live charts, security, CRUD, Express integration, academic integrity and final submission evidence. Create docs/ARCHITECTURE.md with service boundaries, data flow, ports, auth, persistence and AI artifact lifecycle. Preserve the existing plan and team details.
+3. Scaffold frontend/ with Next.js App Router, TypeScript, Tailwind, shadcn/ui, Lucide and Recharts. Use src/app, src/components, src/hooks, src/lib, src/types and public. Commit the npm lockfile. Build a polished static landing page with an original DOPPLR wordmark, explanatory spectrogram hero, responsive navigation, clear workflow and at least five genuinely reusable components. Follow the design direction in the plan. Ensure links work, label unfinished screens honestly and keep private routes inaccessible until authentication exists. Establish the route structure without implementing future phases.
+4. Scaffold backend/ using uv, Python 3.11, FastAPI, Pydantic and PyMongo. Include app/api, core, db, schemas, services and pipeline under app, tests, pyproject.toml and uv.lock. Prepare ignored data and artifact directories. Implement settings, lifespan, MongoDB connection cleanup, bounded connection timeouts, strict frontend CORS, meaningful errors, OpenAPI and pytest tests. GET /health reports process liveness. GET /ready reports dependency readiness and returns 503 for unavailable required dependencies without leaking credentials. Missing MongoDB or model files must not prevent liveness checks.
+5. Scaffold services/reports/ with Express, TypeScript, environment configuration, a health endpoint, lockfile and tests. Reserve authenticated exports for Phase 2. Do not give Express database credentials or JWT signing secrets.
+6. Add safe .env.example files, developer commands and README instructions for Windows PowerShell. Use frontend 3000, FastAPI 8000 and reports 4000. Explain local MongoDB and Atlas options. Keep GPU dependencies separate from basic CPU checks. Extend .gitignore as needed. Add scripts/ for useful setup or verification commands.
+7. Add GitHub Actions for frontend lint, type checking and production build, backend tests and Express tests/build. They must run without a GPU, private secrets or the full dataset. Run the checks locally too. Inspect the rendered landing page at phone and desktop widths, keyboard navigation, console errors and overflow. Fix issues before handing off.
+8. Update docs/PROGRESS.md and the requirements checklist honestly. Inspect git diff --cached including all new files for accidental secrets and data. Commit the implementation with the message "feat: establish DOPPLR monorepo and application foundation". Push to origin/main and compare git rev-parse HEAD with git ls-remote origin refs/heads/main.
+
+Return the GitHub URL, branch, full verified SHA, summary, architectural decisions, service startup commands, actual checks and results, GPU readiness, blockers and remaining Phase 2 work. Do not begin Phase 2.

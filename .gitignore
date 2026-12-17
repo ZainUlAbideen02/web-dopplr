@@ -1,0 +1,56 @@
+# Local credentials and environment settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# Dependencies, builds and tests
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+*.egg-info/
+*.log
+
+# Private inputs, reference material and generated models
+DOPPLR.ipynb
+DOPPLR.pdf
+Semester Project Requirements*.docx
+.ipynb_checkpoints/
+backend/data/
+backend/artifacts/
+uploads/
+ISAC-Gesture*/
+dopplr_outputs/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.joblib
+*.pkl
+*.npy
+*.npz
+*.zip
+**/custom_cnn.ts
+**/efficientnet_b0.ts
+
+# Workstation files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/

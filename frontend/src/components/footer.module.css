@@ -1,7 +1,7 @@
 .footer {
   font: 15px/1.5 var(--font-sans), sans-serif;
   border-top: 1px solid var(--line);
-  background: linear-gradient(to top, rgb(0 174 187 / 7%), transparent);
+  background: linear-gradient(to top, rgb(142 78 255 / 7%), transparent);
 }
 .columns { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:36px; padding-block:72px; }
 .brand p { max-width:250px; margin-top:16px; opacity:.75; }

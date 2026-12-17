@@ -322,3 +322,7 @@ In `frontend`, `npm run lint`, `npm run build` and `npx playwright test --grep-i
 To repeat, export the committed frontend with `git archive --format=zip --output=site.zip HEAD:frontend`, extract into an empty directory and link that directory to the existing web-dopplr project with `npx vercel link --project web-dopplr`. From there run `npx vercel deploy --prod --build-env NEXT_PUBLIC_DEMO_ONLY=true --build-env NEXT_PUBLIC_API_URL=/api --build-env NEXT_PUBLIC_REPORTS_URL=/reports`. The relative service paths avoid sending requests to a visitor's localhost.
 
 Frontend lint and both local desktop and mobile account tests passed with `npm run lint` and `npx playwright test tests/home.spec.ts -g "account pages"`. The hosted build compiled successfully. Public checks returned HTTP 200 for the homepage, model documentation, research and walkthrough video.
+
+## AI Studio palette
+
+Applied near-black, violet and cool white to the interface, particle shader and presentation media. Original media and model inputs are unchanged. In frontend, `npm run lint` and `npx playwright test tests/home.spec.ts` passed (12 desktop and mobile checks). The frontend-only Vercel build passed. Verified the local desktop poster and hosted mobile hero visually, checked computed colors on /, /model, /research and /login, and confirmed the public demo notice.

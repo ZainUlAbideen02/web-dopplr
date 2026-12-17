@@ -9,6 +9,7 @@
   isolation: isolate;
 }
 .account::before {
+  filter: var(--media-tint);
   content: "";
   position: absolute;
   inset: 0;
@@ -21,15 +22,15 @@
 .account h1 span, .account a { color: var(--accent); }
 .account a { display: inline-flex; gap: 2px; align-items: center; font-weight: 550; }
 .account a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.account p { text-align: center; color: rgb(232 228 211 / 80%); font-size: 15px; margin-top: 16px; }
+.account p { text-align: center; color: rgb(252 252 255 / 80%); font-size: 15px; margin-top: 16px; }
 .account form { margin: 32px 0 24px; }
 .account label { font-size: 14px; }
 .account input {
   display: block;
   width: 100%;
   margin: 7px 0 18px;
-  border: 1px solid rgb(232 228 211 / 24%);
-  background: rgb(232 228 211 / 4%);
+  border: 1px solid rgb(252 252 255 / 24%);
+  background: rgb(252 252 255 / 4%);
   border-radius: 12px;
   padding: 13px 16px;
 }

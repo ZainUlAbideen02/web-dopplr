@@ -77,11 +77,11 @@ export default function MetricsPage() {
             <div className="metric-chart-wrap">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={summary} margin={{ top:8,right:8,bottom:8,left:8 }}>
-                  <CartesianGrid stroke="#00AEBB" opacity={0.28} />
-                  <XAxis dataKey="name" interval={0} tick={{ fill:"#E8E4D3", fontSize:10 }} />
-                  <YAxis domain={[0,1]} tickFormatter={(value)=>`${Math.round(value*100)}%`} tick={{ fill:"#E8E4D3", fontSize:12 }} />
+                  <CartesianGrid stroke="var(--accent)" opacity={0.28} />
+                  <XAxis dataKey="name" interval={0} tick={{ fill:"var(--heading)", fontSize:10 }} />
+                  <YAxis domain={[0,1]} tickFormatter={(value)=>`${Math.round(value*100)}%`} tick={{ fill:"var(--heading)", fontSize:12 }} />
                   <Tooltip formatter={(value)=>`${(Number(value)*100).toFixed(2)}%`} />
-                  <Bar dataKey="value" fill="#00AEBB" name="Score" isAnimationActive={false} />
+                  <Bar dataKey="value" fill="var(--accent)" name="Score" isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -94,11 +94,11 @@ export default function MetricsPage() {
                 <div className="metric-chart-wrap" style={{ height:"180px" }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={curve.fpr.map((fpr,index)=>({fpr,tpr:curve.tpr[index]}))}>
-                    <CartesianGrid stroke="#00AEBB" opacity={0.28} />
+                    <CartesianGrid stroke="var(--accent)" opacity={0.28} />
                     <XAxis dataKey="fpr" type="number" domain={[0,1]} label={{value:"False positive rate",position:"insideBottom",offset:-2}} />
                     <YAxis dataKey="tpr" type="number" domain={[0,1]} label={{value:"True positive rate",angle:-90,position:"insideLeft"}} />
                     <Tooltip />
-                    <Line type="linear" dataKey="tpr" stroke="#00AEBB" dot={false} isAnimationActive={false} />
+                    <Line type="linear" dataKey="tpr" stroke="var(--accent)" dot={false} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
                 </div>

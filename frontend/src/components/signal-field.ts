@@ -110,7 +110,7 @@ void main() {
   }
   float sparkle = pow(n.w,12.);
   float twinkle = .78+.22*sin(time*(.72+2.*n.x)+tau*n.y);
-  light = mix(vec3(0.,.68,.73),vec3(.91,.894,.827),tone);
+  light = mix(vec3(.42,.13,1.),vec3(.95,.92,1.),tone);
   light *= max(0.,point.z)*twinkle*(.5+2.5*sparkle)*intensity;
   gl_Position = vec4(2.*point.x/aspect,2.*point.y,0.,1.);
   gl_PointSize = max(2.,pixel*(2.6+sparkle*2.4));
@@ -143,7 +143,7 @@ void main() {
   vec3 c = textureLod(field,uv,0.).rgb;
   c += .58*textureLod(field,uv,2.).rgb + .69*textureLod(field,uv,4.).rgb;
   c += .85*textureLod(field,uv,5.5).rgb + 1.1*textureLod(field,uv,7.).rgb;
-  vec3 ink = vec3(3.,18.,17.)/255.;
+  vec3 ink = vec3(5.,4.,9.)/255.;
   color = vec4(ink + (1.-ink)*(1.-exp(-c*1.84)),1.);
 }`;
 

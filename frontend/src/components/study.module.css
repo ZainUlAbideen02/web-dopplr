@@ -43,13 +43,13 @@
   width:auto; border-radius:99px; min-width:0; min-height:54px; gap:18px; padding:0 12px 0 24px; color:var(--heading);
   background:linear-gradient(var(--ink), var(--ink)) padding-box,
     linear-gradient(110deg, var(--accent), var(--rule) 42%, var(--heading)) border-box;
-  box-shadow:inset 0 0 14px rgb(0 174 187 / 19%);
+  box-shadow:inset 0 0 14px rgb(142 78 255 / 19%);
 }
 .actions a:first-child svg { width:30px; height:30px; padding:6px; border-radius:50%; background:var(--accent); color:var(--ink); }
 .actions a:first-child:hover { border-color:var(--accent); }
 .link { color:var(--accent); border-bottom:1px solid; margin-top:16px; }
 .study .link:hover { color:var(--heading); }
-.stack, .landscape { position:relative; mix-blend-mode:screen; pointer-events:none; }
+.stack, .landscape { filter: var(--media-tint); position:relative; mix-blend-mode:screen; pointer-events:none; }
 .stack img, .landscape img { width:100%; height:auto; }
 .landscape { width:135%; margin-left:-15%; mask-image:linear-gradient(90deg,transparent, var(--ink) 25%, var(--ink) 88%, transparent); }
 .stack::after, .landscape::after {
@@ -89,6 +89,7 @@
   aspect-ratio:8/5; display:grid; place-items:center; overflow:hidden; border-radius:16px; border:1px solid var(--line);
   background:radial-gradient(var(--rule) .7px, transparent 1px) center/16px 16px;
 }
+.frame img, .plot img, .thumbs img { filter: var(--media-tint); }
 .frame img { grid-area:1/1; }
 .input { width:100%; height:100%; object-fit:contain; }
 .activation { width:52%; height:auto; image-rendering:pixelated; }

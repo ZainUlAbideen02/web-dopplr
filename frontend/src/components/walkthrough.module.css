@@ -1,7 +1,7 @@
 .workflow {
   position: relative;
   padding-block: clamp(64px, 8vw, 124px);
-  background: radial-gradient(ellipse 52% 56% at 73% 45%, rgb(142 78 255 / 8%), transparent);
+  background: radial-gradient(ellipse 52% 56% at 73% 45%, rgb(116 181 217 / 8%), transparent);
 }
 .grid {
   display: grid;
@@ -29,9 +29,9 @@
   border-radius: 22px;
   border: 1px solid var(--rule);
   background: var(--ink);
-  box-shadow: 0 20px 90px rgb(142 78 255 / 5%);
+  box-shadow: 0 20px 90px rgb(116 181 217 / 5%);
 }
-.media { filter: var(--media-tint); width: 100%; aspect-ratio: 8/5; display: block; background: var(--ink) center/contain no-repeat; }
+.media { width: 100%; aspect-ratio: 8/5; display: block; background: var(--ink) center/contain no-repeat; }
 video.media { cursor: pointer; }
 .screen:fullscreen { display: flex; flex-direction: column; border: none; border-radius: 0; }
 .screen:fullscreen .media { flex: 1; min-height: 0; object-fit: contain; }
@@ -46,8 +46,8 @@ video.media { cursor: pointer; }
 }
 .controls button { cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; color: var(--heading); }
 .controls svg { width: 18px; height: 18px; }
-.controls button:first-child { color: var(--accent); }
-.controls button:hover { background: rgb(142 78 255 / 10%); border-radius: 50%; }
+.controls button:first-child { color: var(--amber); }
+.controls button:hover { background: rgb(116 181 217 / 10%); border-radius: 50%; }
 .controls input {
   appearance: none;
   background: linear-gradient(var(--accent),var(--accent)) left center no-repeat,

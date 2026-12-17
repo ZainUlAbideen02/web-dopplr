@@ -326,3 +326,9 @@ Frontend lint and both local desktop and mobile account tests passed with `npm r
 ## AI Studio palette
 
 Applied near-black, violet and cool white to the interface, particle shader and presentation media. Original media and model inputs are unchanged. In frontend, `npm run lint` and `npx playwright test tests/home.spec.ts` passed (12 desktop and mobile checks). The frontend-only Vercel build passed. Verified the local desktop poster and hosted mobile hero visually, checked computed colors on /, /model, /research and /login, and confirmed the public demo notice.
+
+## Graphite, blue and amber palette
+
+Replaced the violet treatment with a graphite surface, silver type, white primary actions and a cool-to-warm signal. Regenerated eight responsive fallback backgrounds from the WebGL shader. Removed hue filters from the walkthrough and scientific figures. The contrast legend follows the underlying class image palette.
+
+In `frontend`, ran `node scripts/render-field.mjs`, `npm run lint` and `npx playwright test tests/home.spec.ts tests/study.spec.ts` (16 passed). Checked desktop and phone posters, model, research, walkthrough and footer visually. An early development screenshot during hydration produced a caret-color warning that did not recur on normal navigation. The frontend-only Vercel build passed. Verified HTTP 200 and palette on /, /model, /research and /login, plus the live WebGL hero and public demo notice.

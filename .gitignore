@@ -46,6 +46,8 @@ dopplr_outputs/
 *.npy
 *.npz
 *.zip
+*.csv
+*.jsonl
 **/custom_cnn.ts
 **/efficientnet_b0.ts
 

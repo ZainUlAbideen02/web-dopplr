@@ -2,7 +2,7 @@
 
 Acoustic gesture recognition from spectrogram images. This semester project brings the team's PyTorch experiments into a Next.js application with a FastAPI inference service, MongoDB storage and Express report exports.
 
-**Status** — Planning and handoff. Application setup and run commands will arrive with the first implementation commit.
+**Status** — Phase 1 foundation complete. Authentication, inference and database-backed features arrive in later phases.
 
 | Team member | Roll number |
 | --- | --- |
@@ -10,6 +10,86 @@ Acoustic gesture recognition from spectrogram images. This semester project brin
 | Azka Ateeq Abbasi | 241439 |
 | M. Zain ul Abidien | 241475 |
 
-Start with the [project plan](PROJECT_PLAN.md), [collaboration instructions](AGENTS.md), [current progress](docs/PROGRESS.md) and [first implementation prompt](docs/PROMPT_01.md).
+## Phase 1 architecture
+
+- `frontend/`: Next.js App Router, TypeScript, Tailwind CSS, Lucide and Recharts on port 3000.
+- `backend/`: FastAPI, Pydantic and PyMongo on port 8000.
+- `services/reports/`: Express TypeScript service on port 4000.
+- `data/` and `artifacts/` are intentionally ignored and remain outside Git.
+
+## Windows PowerShell setup
+
+Requirements: Node.js 22+, npm 10+, Python 3.11, uv and either local MongoDB or an Atlas URI.
+
+```powershell
+Set-Location .
+scripts\verify-environment.ps1
+
+Copy-Item frontend\.env.example frontend\.env.local
+Copy-Item backend\.env.example backend\.env
+Copy-Item services\reports\.env.example services\reports\.env
+```
+
+For a local MongoDB instance, leave `MONGO_URI=mongodb://127.0.0.1:27017`. Atlas users replace
+it with their own URI and database name. Never commit `.env`, credentials or private datasets.
+
+### Run the services
+
+Open three terminals:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+```powershell
+cd backend
+uv sync
+uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+```powershell
+cd services\reports
+npm install
+npm run dev
+```
+
+Service checks:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod http://127.0.0.1:8000/ready
+Invoke-RestMethod http://127.0.0.1:4000/health
+```
+
+## Local checks
+
+```powershell
+cd frontend
+npm run lint
+npm run build
+
+cd ..\backend
+uv run pytest -q
+
+cd ..\services\reports
+npm test
+npm run build
+```
+
+## Dataset and GPU status
+
+The original references are kept outside Git. The pinned ISAC-Gesture revision is
+`c55df38586e887ba409e1fa24868566710bce938`. This foundation does not download the dataset or
+train a model. A local RTX 3060 (12 GB) and NVIDIA driver 616.92 were detected. Phase 3 requires
+a CUDA-enabled PyTorch build; the Python 3.11 CPU environment currently reports CUDA unavailable.
+There is no instructor approval evidence in the repository, so no approval is asserted.
+
+## Reference
+
+Start with the [project plan](PROJECT_PLAN.md), [collaboration instructions](AGENTS.md),
+[architecture](docs/ARCHITECTURE.md), [requirements](docs/REQUIREMENTS.md),
+[progress](docs/PROGRESS.md) and [first implementation prompt](docs/PROMPT_01.md).
 
 The [ISAC-GROUP gesture dataset](https://github.com/ISAC-GROUP/ISAC-Gesture) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The planned pipeline converts spectrograms to normalized, background-corrected feature maps. The team will acknowledge dataset authors, libraries and assistance from Codex and Antigravity in the final report.

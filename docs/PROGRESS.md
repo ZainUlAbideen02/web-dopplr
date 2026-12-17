@@ -6,7 +6,7 @@ Codex initialized the public repository and recorded the team, scope, architectu
 
 | Phase | Status |
 | --- | --- |
-| 1 Foundation | Ready for [Antigravity](PROMPT_01.md) |
+| 1 Foundation | Complete |
 | 2 Backend and security | Pending |
 | 3 AI pipeline | Pending |
 | 4 Main frontend | Pending |
@@ -15,3 +15,71 @@ Codex initialized the public repository and recorded the team, scope, architectu
 | 7 Contingency | Reserved |
 
 For each handoff record delivered work, commands and results, failures, unresolved requirements and the next milestone. Include the pushed commit SHA in the agent's response.
+
+## Phase 1 — Foundation handoff
+
+**Status:** Implementation complete; pushed commit pending final verification.
+
+### Delivered
+
+- Added `frontend/` as a Next.js App Router, TypeScript and Tailwind application on port 3000.
+- Added a polished static landing page, original DOPPLR wordmark, spectrogram hero,
+  reusable feature components, responsive navigation and public model/research routes.
+- Established private route redirects for dashboard, workspace, history, metrics, profile
+  and admin until authentication exists.
+- Added shadcn/ui initialization, Lucide icons and Recharts dependencies.
+- Added `backend/` with Python 3.11, uv, FastAPI, Pydantic, PyMongo and bounded timeouts.
+- Added `/health` liveness and `/ready` dependency readiness endpoints.
+- Added the five pipeline module placeholders and FastAPI lifecycle cleanup.
+- Added `services/reports/` as an Express TypeScript service on port 4000.
+- Added safe environment templates, PowerShell setup verification and Windows run commands.
+- Added GitHub Actions for frontend, backend and reports CI.
+- Added `docs/REQUIREMENTS.md` and `docs/ARCHITECTURE.md`.
+
+### Validation
+
+| Check | Result |
+| --- | --- |
+| Frontend lint | Passed |
+| Frontend production build | Passed; `/`, `/model`, `/research` and private foundations generated |
+| Backend pytest | 2 passed |
+| Reports tests | 2 passed |
+| Reports TypeScript build | Passed |
+| FastAPI `/health` smoke test | 200 OK |
+| FastAPI `/ready` smoke test | 503 degraded as expected without local MongoDB |
+| Reports `/health` smoke test | 200 OK |
+| Next.js public route smoke tests | `/`, `/model` 200; `/research` 200; `/dashboard` redirect |
+| Browser desktop check | 1440 px; no horizontal overflow; no console errors |
+| Browser phone check | 390 px; no horizontal overflow; no console errors |
+| Environment script | RTX 3060, 12 GB, NVIDIA 616.92 detected; MongoDB executables unavailable |
+
+### Reference findings
+
+- The pinned ISAC-Gesture revision was inspected, but no dataset was downloaded.
+- The original notebook has 91 actual local `DOPPLR` audit cells extracted for later review.
+- The report uses a known-participant split and explicitly limits generalization.
+- No fabricated Phase 1 metrics or approval claims were added.
+- A local CPU-only PyTorch 2.15 check was available; CUDA is not available in that environment.
+
+### Remaining for Phase 2
+
+- Configure Argon2id registration and OAuth2 password/JWT authentication.
+- Implement MongoDB identity and protected-route ownership.
+- Add `/analyses` CRUD and Express authenticated export forwarding.
+- Add user and admin authorization tests.
+
+### Commands
+
+```powershell
+scripts\verify-environment.ps1
+cd frontend
+npm run lint
+npm run build
+
+cd ..\backend
+uv run pytest -q
+
+cd ..\services\reports
+npm test
+npm run build
+```

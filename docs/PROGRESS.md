@@ -270,3 +270,17 @@ Inspection of the committed screenshots shows clipped dashboard content on mobil
 | Live prediction | 351/364 test accuracy preserved; no retraining |
 | Browser widths | 360, 390, 768 and 1440 px checked |
 | Instructor approval | Pending evidence |
+
+## Homepage and navigation update
+
+Visitors can switch between a gesture illustration with animated ripples and the existing sound video. Playback respects reduced motion and data saving. The five recorded chapters use image transitions and retain their image fallbacks. The public results graphic summarizes the documented custom CNN test split (351 of 364 correct). Authenticated metrics still come from the API. The FAQ covers image formats, class numbers, confidence and saved results.
+
+The shared footer links to application pages, research and source material. [Desktop preview](homepage.png). The visual direction draws on the image-led navigation in [Ottografie](https://www.exoape.com/work/ottografie) and the chapter structure in [Moves](https://www.basicagency.com/case-studies/moves-architecture-website-design-branding).
+
+From `frontend`, run `npm run lint`, `npm run build` and `npx playwright test -g "switching the artwork|walkthrough|guest redirects"`. Lint and the production build passed. All eight selected desktop and phone checks passed after fixing desktop playback when Chromium skips the smaller video source. Visual checks included 360, 390, 768, 1366, 1440 and 1920 px. This pass covered the public frontend only.
+
+### Gesture illustration
+
+The built-in image generator produced the artwork for `frontend/public/motion/gesture.webp`. It is decorative and independent of model training. The generation prompt follows.
+
+> A striking premium digital artwork for an acoustic gesture research website. Landscape 5:4 crop. On absolutely pure black, one monumental, anatomically perfect human hand, composed entirely of many thousands of crisp, luminous electric teal micro-particles and very fine flowing dotted contour lines that map its volumetric form like a LiDAR point cloud. Beautifully silhouetted 3/4 side angle, a hand reaching in from the lower right, index finger extended gracefully toward upper left touching a tiny bright point at about 24% from left and 29% down, other fingers loosely bent in an elegant natural pinch pose, slight spaces between fingers, thumb visible. A delicate set of concentric thin teal acoustic ripple rings radiates outward from that fingertip, like touching sound. Fine particles scatter off the wrist trailing off toward bottom right like stardust. Luxurious and tactile precision with deep shadows and very bright almost ivory edge highlights. The hand fills nearly the whole frame without cropping fingers. Wrist tapers away into particles to the right. All negative space solid black at edges. Restricted colors: black background, vivid electric teal #00AEBB dots, tiny warm ivory highlights. No blue, no green, no purple. No skin, no robot, no solid surfaces. No typography, no logo, no labels, no other graphics, no grids, no watermark.

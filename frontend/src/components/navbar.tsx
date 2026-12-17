@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioLines, Menu } from "lucide-react";
+import { ArrowUpRight, AudioLines, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -51,13 +51,14 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="container">
+    <header id="top" className="container">
       <nav className="nav" aria-label="Primary navigation">
         <Link className="wordmark" href="/" aria-label="DOPPLR home">
-          <span className="wordmark-mark"><AudioLines size={16} aria-hidden="true" /></span>
+          <span className="wordmark-mark"><AudioLines size={34} strokeWidth={2.4} aria-hidden="true" /></span>
           DOPPLR
         </Link>
         <div className="nav-links">
+          <Link className="nav-link" href="/#how-it-works">Workflow</Link>
           <a className="nav-link" href="/model">Model</a>
           <a className="nav-link" href="/research">Research</a>
           {authenticated ? (
@@ -67,7 +68,7 @@ export function Navbar() {
               <button className="nav-link" type="button" style={{ background:"none", border:0, cursor:"pointer" }}
                 onClick={() => { clearSession(); router.push("/"); }}>Logout</button>
             </>
-          ) : <a className="nav-link" href="/login">Sign in</a>}
+          ) : <a className="nav-link" href="/login">Sign in <ArrowUpRight size={17} aria-hidden="true" /></a>}
         </div>
         <button
           ref={buttonRef}
@@ -78,10 +79,11 @@ export function Navbar() {
           aria-label={open ? "Close navigation" : "Open navigation"}
           onClick={() => setOpen((value) => !value)}
         >
-          <Menu size={18} aria-hidden="true" />
+          {open ? <X size={20} /> : <Menu size={20} />}
         </button>
         {open && (
           <div className="mobile-navigation" id="mobile-navigation" ref={menuRef}>
+            <Link href="/#how-it-works" onClick={() => setOpen(false)}>Workflow</Link>
             <Link href="/model" onClick={() => setOpen(false)}>Model</Link>
             <Link href="/research" onClick={() => setOpen(false)}>Research</Link>
             {authenticated ? (

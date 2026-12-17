@@ -170,7 +170,7 @@ numbers are not current model results.
 
 ![DOPPLR workspace](docs/screenshots-phase45-workspace-mobile.png)
 
-![DOPPLR landing page](docs/screenshots-phase45-home-desktop.png)
+![DOPPLR landing page with the animated gesture illustration](docs/homepage.png)
 
 ## Final submission files
 

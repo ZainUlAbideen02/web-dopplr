@@ -1,145 +1,98 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import Image from "next/image";
+import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import styles from "@/app/home.module.css";
+
+// Decorative waveform, independent of any uploaded signal.
+const wave = Array.from({ length: 280 }, (_, i) => {
+  const envelope = Math.sin(i * .053) ** 4 * Math.cos(i * .017) ** 2;
+  const height = 1 + (4 + 18 * envelope) * Math.sin(i * 2.73) ** 2;
+  return `M${i * 4} ${(24 - height).toFixed(1)}v${(2 * height).toFixed(1)}`;
+}).join("");
 
 export function ParticleHero() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
-  const [fallback, setFallback] = useState(false);
-  const [source, setSource] = useState("");
-  const manualPause = useRef(false);
+  const [sound, setSound] = useState(false);
+  const [paused, setPaused] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const connection = (navigator as Navigator & {
-      connection?: { saveData?: boolean };
-    }).connection;
-    const narrow = window.matchMedia("(max-width: 768px)");
-
-    const configure = () => {
-      const shouldRestrict = motionQuery.matches || Boolean(connection?.saveData);
-      if (shouldRestrict) {
-        manualPause.current = false;
-        setPaused(true);
-        setSource("");
-        videoRef.current?.pause();
-        return;
-      }
-      if (!manualPause.current) setPaused(false);
-      setSource(narrow.matches ? "/motion/particles-480.mp4" : "/motion/particles-768.mp4");
-    };
-
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const configure = () => setPaused(motion.matches || !!connection?.saveData);
     configure();
-    motionQuery.addEventListener("change", configure);
-    narrow.addEventListener("change", configure);
-    return () => {
-      motionQuery.removeEventListener("change", configure);
-      narrow.removeEventListener("change", configure);
-    };
+    motion.addEventListener("change", configure);
+    return () => motion.removeEventListener("change", configure);
   }, []);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !source) return;
-    const existing = video.querySelector("source");
-    if (!existing || existing.getAttribute("src") !== source) {
-      existing?.remove();
-      const track = document.createElement("source");
-      track.src = source;
-      track.type = "video/mp4";
-      video.appendChild(track);
-      video.load();
-    }
-
-    const play = async () => {
-      if (paused || document.hidden) return;
-      try {
-        await video.play();
-      } catch {
-        setFallback(true);
-      }
-    };
-    void play();
-  }, [source, paused]);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    const frame = frameRef.current;
-    if (!video || !frame) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !paused) {
-        void video.play().catch(() => setFallback(true));
-      } else {
-        video.pause();
-      }
-    });
-    observer.observe(frame);
-
-    const visibility = () => {
-      if (document.hidden) video.pause();
-      else if (!paused) void video.play().catch(() => setFallback(true));
-    };
-    document.addEventListener("visibilitychange", visibility);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", visibility);
-    };
-  }, [paused]);
-
-  const togglePlayback = async () => {
-    const video = videoRef.current;
-    if (!source) {
-      manualPause.current = false;
-      setPaused(false);
-      setSource(
-        window.matchMedia("(max-width: 768px)").matches
-          ? "/motion/particles-480.mp4"
-          : "/motion/particles-768.mp4",
-      );
+    const player = video.current;
+    if (!player || !frame.current || !sound || paused) {
+      player?.pause();
       return;
     }
-    if (!video) return;
-    if (paused) {
-      manualPause.current = false;
-      setPaused(false);
-      try {
-        await video.play();
-      } catch {
-        setFallback(true);
-      }
-    } else {
-      manualPause.current = true;
-      setPaused(true);
-      video.pause();
-    }
-  };
+    let visible = false;
+    const sync = () => {
+      if (visible && !document.hidden) {
+        void player.play().catch(error => {
+          if (error.name !== "AbortError") setFailed(true);
+        });
+      } else player.pause();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(frame.current);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      player.pause();
+    };
+  }, [paused, sound]);
 
   return (
-    <div className="particle-frame" ref={frameRef}>
-      <video
-        ref={videoRef}
-        className="particle-video"
-        poster="/motion/particles.webp"
-        muted
-        loop
-        playsInline
-        aria-hidden="true"
-        tabIndex={-1}
-        onError={() => setFallback(true)}
-      />
-      {fallback && <div className="particle-fallback" aria-hidden="true" />}
-      <button
-        className="motion-control"
-        type="button"
-        onClick={() => void togglePlayback()}
-        aria-label={paused ? "Play animation" : "Pause animation"}
-        aria-pressed={paused}
-      >
-        {paused ? <Play size={18} /> : <Pause size={18} />}
-      </button>
-    </div>
+    <>
+      <div className={styles.visual} ref={frame} data-paused={paused} aria-hidden="true">
+        {sound ? (
+          <div className={styles.field}>
+            {failed ? <Image src="/motion/particles.webp" alt="" fill unoptimized /> : (
+              <video ref={video} poster="/motion/particles.webp" muted loop playsInline
+                preload="none" onError={event => {
+                  // Chromium can skip the mobile source by emitting a source-level error.
+                  if (event.target === event.currentTarget) setFailed(true);
+                }}>
+                <source media="(max-width: 768px)" src="/motion/particles-480.mp4" type="video/mp4" />
+                <source src="/motion/particles-768.mp4" type="video/mp4" onError={() => setFailed(true)} />
+              </video>
+            )}
+          </div>
+        ) : (
+          <div className={styles.hand}>
+            <Image src="/motion/gesture.webp" width={1402} height={1122} alt="" unoptimized priority />
+            <i /><i />
+          </div>
+        )}
+      </div>
+      <div className={styles.transport} data-paused={paused}>
+        <a href="#how-it-works"><ArrowDown size={16} /> Scroll to explore</a>
+        <div className={styles.wave} aria-hidden="true">
+          <svg viewBox="0 0 1120 48" preserveAspectRatio="none"><path d={wave} stroke="currentColor" strokeWidth="2" /></svg>
+        </div>
+        <button type="button" onClick={() => setPaused(value => !value)}
+          aria-label={paused ? "Play animation" : "Pause animation"}>
+          {paused ? <Play size={15} /> : <Pause size={15} />}
+        </button>
+        <span aria-live="polite">{sound ? "02" : "01"} <span>/ 02</span></span>
+        <button type="button" onClick={() => setSound(value => !value)}
+          aria-label={sound ? "Show gesture animation" : "Show sound animation"}>
+          <ArrowRight size={18} />
+        </button>
+      </div>
+    </>
   );
 }

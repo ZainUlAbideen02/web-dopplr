@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { ParticleHero } from "@/components/particle-hero";
+import { Walkthrough } from "@/components/walkthrough";
 
 export default function Home() {
   return (
@@ -20,15 +21,7 @@ export default function Home() {
             <ParticleHero />
           </section>
         </div>
-        <section className="workflow">
-          <div className="container">
-            <ol className="landing-steps" aria-label="DOPPLR workflow">
-              <li><span>01</span>Upload a spectrogram</li>
-              <li><span>02</span>Identify the gesture</li>
-              <li><span>03</span>Review class probabilities</li>
-            </ol>
-          </div>
-        </section>
+        <Walkthrough />
       </main>
       <Footer />
     </div>

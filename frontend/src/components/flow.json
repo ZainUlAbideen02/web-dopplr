@@ -1,0 +1,7 @@
+[
+  {"time":0,"title":"Upload a spectrogram","detail":"After sign-in, the workspace sends your image to FastAPI. The bright shapes show how sound frequencies change over time. The server checks the file and resizes it to 112 × 112 pixels."},
+  {"time":5,"title":"Separate motion from background","detail":"We measure color contrast and brightness, smooth both maps and subtract the background. The two maps highlight the shape of the gesture."},
+  {"time":10,"title":"Find patterns with a CNN","detail":"During training, the convolutional neural network learned patterns from labeled examples. This simplified diagram shows how the trained network turns those patterns into seven outputs."},
+  {"time":15,"title":"Compare seven gesture classes","detail":"Softmax converts the outputs to probabilities. In this recorded example, class 0 scores highest at 80.8%. That confidence describes one image. Overall accuracy is measured on a separate test set."},
+  {"time":20,"title":"Save the prediction","detail":"FastAPI records the result, model version, file fingerprint and time in MongoDB Atlas. Open History to revisit your results or attach notes to a saved analysis."}
+]

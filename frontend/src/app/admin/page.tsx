@@ -88,7 +88,7 @@ export default function AdminPage() {
       <main className="container page">
         <div className="eyebrow">Administration</div>
         <h1>System operations</h1>
-        {error && <p role="alert" style={{ color:"var(--rose)" }}>{error}</p>}
+        {error && <p role="alert" style={{ color:"var(--accent)" }}>{error}</p>}
         {model && <section className="phase-panel">
           <h2>Active model</h2>
           <p>{model.model_version} · {model.architecture} · SHA-256 {model.artifact_sha256}</p>

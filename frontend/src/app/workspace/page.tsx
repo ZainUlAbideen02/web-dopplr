@@ -93,7 +93,7 @@ export default function WorkspacePage() {
                 </label>
               </div>
             </div>
-            {error && <p role="alert" style={{ color:"var(--rose)" }}>{error}</p>}
+            {error && <p role="alert" style={{ color:"var(--accent)" }}>{error}</p>}
             {loading && <p role="status">Analyzing spectrogram...</p>}
           </section>
           <aside className="workspace-panel" aria-label="Prediction">

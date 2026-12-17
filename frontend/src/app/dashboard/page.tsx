@@ -46,7 +46,7 @@ export default function DashboardPage() {
         <div className="eyebrow">Dashboard</div>
         <h1>Your activity</h1>
         {loading && <p role="status">Loading dashboard...</p>}
-        {error && <p role="alert" style={{ color:"var(--rose)" }}>{error}</p>}
+        {error && <p role="alert" style={{ color:"var(--accent)" }}>{error}</p>}
         {!loading && !error && <>
           <div className="workspace-grid">
             <section className="workspace-panel">

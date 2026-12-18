@@ -332,3 +332,9 @@ Applied near-black, violet and cool white to the interface, particle shader and 
 Replaced the violet treatment with a graphite surface, silver type, white primary actions and a cool-to-warm signal. Regenerated eight responsive fallback backgrounds from the WebGL shader. Removed hue filters from the walkthrough and scientific figures. The contrast legend follows the underlying class image palette.
 
 In `frontend`, ran `node scripts/render-field.mjs`, `npm run lint` and `npx playwright test tests/home.spec.ts tests/study.spec.ts` (16 passed). Checked desktop and phone posters, model, research, walkthrough and footer visually. An early development screenshot during hydration produced a caret-color warning that did not recur on normal navigation. The frontend-only Vercel build passed. Verified HTTP 200 and palette on /, /model, /research and /login, plus the live WebGL hero and public demo notice.
+
+## Render backend deployment
+
+Both services use free instances with manual deploys. FastAPI builds from backend with Python 3.11.14 and `pip install -r requirements-render.txt`. Run `python -m scripts.cloud_bundle publish` locally against the intended private database after verifying the trained files. Set the returned MODEL_BUNDLE_SHA256 in Render alongside MONGO_URI, MONGO_DATABASE, JWT_SECRET, FRONTEND_ORIGIN and MONGO_TIMEOUT_MS=10000. Startup runs `python -m scripts.cloud_bundle restore && uvicorn app.main:app --host 0.0.0.0 --port $PORT`. The server has no raw training data. Express builds in services/reports with `npm ci --include=dev && npm run build` then `npm start`. Set FASTAPI_URL and FRONTEND_ORIGIN.
+
+Local private restore matched the original checksum. Backend pytest had 18 passes and one skip. Express build and four tests passed. Render built both services from 364065a. Reports health passed and unauthenticated exports returned 401 with the Vercel origin allowed. API readiness and Vercel cutover pending Atlas network verification.

@@ -102,7 +102,8 @@ app.get("/exports", async (request: Request, response: Response) => {
 
 const port = Number(process.env.PORT ?? 4000);
 if (require.main === module) {
-  app.listen(port, "127.0.0.1", () => {
-    console.log(`DOPPLR reports listening on http://127.0.0.1:${port}`);
+  const host = process.env.RENDER === "true" ? "0.0.0.0" : "127.0.0.1";
+  app.listen(port, host, () => {
+    console.log(`DOPPLR reports listening on port ${port}`);
   });
 }

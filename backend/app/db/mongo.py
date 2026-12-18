@@ -1,6 +1,5 @@
 from pymongo import MongoClient
 from pymongo.database import Database
-import mongomock
 
 
 def create_mongo_client(uri: str, timeout_ms: int) -> MongoClient:
@@ -13,4 +12,6 @@ def get_database(client: MongoClient, name: str) -> Database:
 
 
 def create_test_database() -> Database:
+    import mongomock
+
     return mongomock.MongoClient()["dopplr_test"]

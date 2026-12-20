@@ -348,3 +348,11 @@ Verified registration, login, profile, metrics, prediction with seven normalized
 ## Web Engineering and AI report
 
 Replaced the short submission report with an editable 19-page Word file and its Word-exported PDF. Includes three architecture and workflow diagrams, class results and confusion matrix from the active evaluation, deployment evidence, screenshots, source excerpts and AI acknowledgments. Checked both outputs for local paths and secrets and reviewed all PDF pages rendered with PDFium. The original source documents remain private. Edit the DOCX directly and export as PDF from Word. The older create_submission.py generates the short draft and would overwrite these files.
+
+## README reproducibility review
+
+Expanded README with clone/prerequisites, per-service environment settings, private signing-secret generation, own local/Atlas database setup, locked installs, trained-bundle handoff or dataset acquisition/retraining, three-terminal startup, readiness, accounts, admin evaluation into MongoDB, end-to-end manual checks and troubleshooting. Corrected the training output path (resolved against repository root), removed the conflicting CUDA-install sequence and default fixture creation, and documented private weights/data as external prerequisites. Metrics require an evaluation document in MongoDB; copying metrics.json is insufficient.
+
+Tracked the previously ignored frontend .env.example with API/report URLs and full-app mode. Made NVIDIA detection optional. Updated fresh_checkout_check.ps1 to stop on native command failure and restore working directories with finally blocks.
+
+Validation: documented model verification command passed for custom_cnn-1.0; `uv sync --locked --dry-run --directory backend` reported no changes; backend `uv run pytest -q` passed 18 tests with one skip. Environment verification ran successfully. PowerShell parser and mocked command success/failure paths verified the check script's command sequence and fail-fast behavior; those mocks are not frontend/report build evidence. Full npm reinstalls/builds, browser tests, fresh-machine provisioning and 30-epoch retraining were not repeated for this documentation change. No production database or deployment was changed.

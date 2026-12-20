@@ -61,7 +61,7 @@
 | Protected dependencies and 401/403 behavior | FastAPI current-user and admin dependencies | Complete |
 | User and admin roles | Server-assigned registration role and admin routes | Complete |
 | Frontend-only CORS origin | FastAPI and Express configuration | Complete foundation |
-| Safe environment templates | root services .env.example | Complete |
+| Safe environment templates | Tracked frontend, backend and reports `.env.example` files; frontend example exempted from `.env*` ignore | Complete |
 | Express TypeScript reports | services/reports | Complete foundation |
 | Express exports authenticated | /exports forwards bearer credentials to FastAPI /history | Complete |
 | Express has no Mongo or JWT secrets | Architecture boundary | Complete |
@@ -70,7 +70,7 @@
 
 | Evidence | Status |
 | --- | --- |
-| README setup and team details | Complete |
+| README setup and team details | Expanded with locked installs, private model handoff/retraining, own MongoDB, admin evaluation, service startup and troubleshooting; weights/data remain external prerequisites |
 | Three real screenshots | Phase 6 metrics, dashboard and landing screenshots captured |
 | Measured model metrics | Verified custom CNN accuracy 351/364 |
 | Report and viva guide | DOCX, PDF, viva and demo files complete |

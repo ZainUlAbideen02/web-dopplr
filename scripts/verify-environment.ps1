@@ -6,7 +6,11 @@ npm --version
 uv --version
 & uv python find 3.11
 
-& nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
+if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
+    & nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
+} else {
+    Write-Host "NVIDIA tools unavailable; GPU is optional. CPU inference is supported."
+}
 
 $mongoCommands = @("mongod", "mongosh")
 foreach ($command in $mongoCommands) {

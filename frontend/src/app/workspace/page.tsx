@@ -103,9 +103,9 @@ export default function WorkspacePage() {
               <strong>{error ? "Prediction unavailable" : "Waiting for an image"}</strong>
             </div>}
             {prediction && <div>
+              <p>Predicted class → Assigned action</p>
               <strong style={{ color:"var(--accent)", fontSize:"28px" }}>{classLabel(prediction.class_id)}</strong>
               <p>{(prediction.confidence * 100).toFixed(2)}% class confidence</p>
-              <p>Each class has an assigned demo action. The original hand movements are unverified.</p>
               <p>Average pattern · {CLASS_PATTERNS[prediction.class_id]}</p>
               <p>Model: {prediction.model_version}</p>
               {prediction.scores.map((score, index) => (

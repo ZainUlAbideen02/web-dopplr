@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("upload shows the predicted class and the corresponding demo action", async ({ page }) => {
+test("upload shows the predicted class and its assigned action", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dopplr_token", "display-test"));
   await page.route("**/users/me", route => route.fulfill({ json: { role: "user" } }));
   const actions = ["Push", "Pull", "Move left", "Move right", "Move up", "Move down", "Circle"];
@@ -14,10 +14,11 @@ test("upload shows the predicted class and the corresponding demo action", async
   for (const [id, action] of actions.entries()) {
     predicted = id;
     await page.locator('input[type=file]').setInputFiles(`public/study/class-${id}.png`);
-    await expect(result.locator("strong")).toHaveText(`Class ${id} · ${action} (demo)`);
+    await expect(result.locator("strong")).toHaveText(`Class ${id} → ${action}`);
   }
   await expect(result).toContainText("94.00% class confidence");
-  await expect(result).toContainText("original hand movements are unverified");
+  await expect(result).toContainText("Predicted class → Assigned action");
+  await expect(result).not.toContainText(/demo/i);
 });
 
 test("model explorer shows every stage and links to the study", async ({ page }) => {

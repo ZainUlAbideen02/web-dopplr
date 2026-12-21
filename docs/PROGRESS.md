@@ -390,3 +390,7 @@ Deployed source 8b43d46 to the production Vercel alias, deployment dpl_2gjbkuXwb
 Added Push, Pull, Move left, Move right, Move up, Move down and Circle for classes 0–6 in order. The workspace shows the predicted ID, assigned demo action, class confidence and original average pattern. History, dashboard, saved titles and admin logs share the display helper. The research gallery identifies the assignments. Physical names remain unverified. No model or API changes.
 
 Frontend npm run lint, npm run build and npm run test:e2e passed (24 desktop/mobile tests). The new upload checks simulate all seven API outputs to verify the display mapping independently of classifier accuracy.
+
+## Class and action wording
+
+The upload panel identifies the predicted class and assigned action separately, with labels such as Class 0 → Push. Removed the demo suffix from the shared formatter and gallery wording. Original movement names remain unverified. Frontend npm run lint, npm run build and npm run test:e2e -- study.spec.ts passed (six desktop/mobile checks with simulated predictions for all seven IDs).

@@ -1,5 +1,5 @@
 // Application actions in model output order. These are presentation choices.
-export const DEMO_ACTIONS = [
+export const CLASS_ACTIONS = [
   "Push", "Pull", "Move left", "Move right", "Move up", "Move down", "Circle",
 ] as const;
 
@@ -16,6 +16,6 @@ export const CLASS_PATTERNS = [
 ] as const;
 
 export function classLabel(classId: number): string {
-  const action = DEMO_ACTIONS[classId];
-  return action ? `Class ${classId} · ${action} (demo)` : `Class ${classId}`;
+  const action = CLASS_ACTIONS[classId];
+  return action ? `Class ${classId} → ${action}` : `Class ${classId}`;
 }

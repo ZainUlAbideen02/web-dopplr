@@ -250,7 +250,7 @@ Do not run `scripts/create_fixture_model.py` over the real bundle: it writes a s
 
 ## Deployment and limitations
 
-The workspace pairs each prediction with an assigned demo action. Classes 0–6 map to Push, Pull, Move left, Move right, Move up, Move down and Circle in that order. The frontend looks up the action after inference. Confidence and accuracy refer to the numeric dataset classes. The original physical movements remain unverified.
+The workspace pairs each prediction with an assigned action. Classes 0–6 map to Push, Pull, Move left, Move right, Move up, Move down and Circle in that order. The frontend looks up the action after inference. Confidence and accuracy refer to the numeric dataset classes. The original physical movements remain unverified.
 
 Predictions retain class IDs 0–6 and add observable class-average spectrogram descriptions, such as “Upper then lower lobes.” These are **signal-pattern descriptions, not verified hand-movement names**. The source paper describes eight gestures, while the pinned repository has seven numeric gesture folders without a name mapping. Do not infer Push/Pull/Swipe labels from folder order or interpret the 96.43% class accuracy as accuracy on newly assigned movements. See [class-label evidence](docs/CLASS_LABEL_EVIDENCE.md).
 

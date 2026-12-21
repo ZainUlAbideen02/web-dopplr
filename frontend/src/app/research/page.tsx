@@ -23,7 +23,7 @@ export default async function ResearchPage() {
         <ClassExplorer />
         <p>We use the dataset’s numeric labels because the physical gesture names are unverified. These averages help us compare classes visually. The network receives individual images.</p>
         <details>
-          <summary>How do the demo actions relate to the classes?</summary>
+          <summary>How does each class map to an action?</summary>
           <p>We chose a simple action for each class to illustrate how an app could use the prediction. The model scores the numbered classes. Its accuracy measures how often it matches the dataset labels.</p>
           <p>The original PreGesNet paper describes eight hand gestures, including a combined pushing-and-pulling gesture. Our pinned dataset contains seven numeric folders (0–6), and its README does not map those folders to the paper’s gesture names. Assigning the names by list order would be an assumption.</p>
           <p>The added pattern names describe what is visible in each class-average image: the order of upper/lower regions, band width and concentration. They are not physical gesture labels. A spectrogram records frequency content over time, not a unique picture of a hand trajectory. Different motions and recording geometries can produce similar patterns, so appearance alone cannot establish the missing class mapping.</p>

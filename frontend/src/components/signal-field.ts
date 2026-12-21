@@ -168,7 +168,10 @@ function program(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
 }
 
 export function createSignalField(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false });
+  const gl = canvas.getContext("webgl2", {
+    alpha: false, antialias: false, depth: false,
+    powerPreference: "high-performance",
+  });
   if (!gl) return null;
   const points = program(gl, particles, speck);
   const bloom = program(gl, screen, glow);
@@ -186,9 +189,12 @@ export function createSignalField(canvas: HTMLCanvasElement) {
 
   return {
     resize(width: number, height: number) {
+      // ResizeObserver can repeat an unchanged size. Avoid reallocating the
+      // framebuffer and its mip chain unless the drawing dimensions changed.
+      if (count && canvas.width === width && canvas.height === height) return;
       canvas.width = width;
       canvas.height = height;
-      count = Math.min(96000, Math.max(36000, Math.round(width * height / 16)));
+      count = Math.min(64000, Math.max(18000, Math.round(width * height / 20)));
       gl.viewport(0, 0, width, height);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);

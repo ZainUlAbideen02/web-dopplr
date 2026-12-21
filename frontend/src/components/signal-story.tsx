@@ -14,6 +14,7 @@ export function SignalStory() {
   const [scene, setScene] = useState(0);
   const [fallback, setFallback] = useState(false);
   const elapsed = useRef(0);
+  const pixelBudget = useRef(1200000);
 
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,8 +29,10 @@ export function SignalStory() {
     const root = story.current!;
     const screen = canvas.current!;
     let field: ReturnType<typeof createSignalField> = null;
-    let frame = 0, last = 0, progress = 0, drawn = -1, current = -1;
-    let visible = false, slowFrames = 0, budget = 1900000;
+    let frame = 0, last = 0, progress = 0, current = -1;
+    let tick = 0, samples = 0, sampleTime = 0;
+    let visible = false, dirty = true;
+    const interval = 1000 / 60;
     function showPosters() {
       root.removeAttribute("data-live");
       setFallback(true);
@@ -37,19 +40,31 @@ export function SignalStory() {
     function draw(now: number) {
       frame = 0;
       if (!field || !visible || document.hidden) return;
-      // Follow the scroll at display refresh rate. Idle motion needs fewer draws.
-      if (drawn !== progress || now - last >= 1000 / 32) {
-        // Reduce the drawing buffer on slow GPUs without changing the layout.
-        slowFrames = last && now - last > 80 ? slowFrames + 1 : 0;
-        if (slowFrames >= 5 && budget > 500000) {
-          budget = Math.floor(budget / 2);
-          slowFrames = 0;
-          resize();
+      const delta = tick ? now - tick : 0;
+      tick = now;
+      elapsed.current += Math.min(delta, 100) / 1000;
+      // Measure visible callback cadence, not deliberately skipped draw frames.
+      // A sustained slowdown lowers both pixel and particle work. Keep the
+      // selected budget across pause/resume so a laptop need not adapt twice.
+      if (delta > 0 && delta < 250) {
+        sampleTime += delta;
+        samples++;
+        if (samples >= 30) {
+          if (sampleTime / samples > 24 && pixelBudget.current > 400000) {
+            pixelBudget.current = Math.max(400000, Math.floor(pixelBudget.current * .75));
+            resize();
+          }
+          samples = 0;
+          sampleTime = 0;
         }
-        if (last) elapsed.current += Math.min(now - last, 100) / 1000;
-        last = now;
+      }
+      // Cap high-refresh laptop displays at 60 draws/s, including scrolling.
+      // Preserve the remainder to avoid uneven 60/120/144 Hz frame pacing.
+      if (dirty || !last || now - last >= interval - .5) {
+        const gap = now - last;
+        last = !last || dirty ? now : now - (Math.max(0, gap - interval) % interval);
         field.draw(progress, elapsed.current);
-        drawn = progress;
+        dirty = false;
         if (!root.dataset.live) root.dataset.live = "true";
       }
       if (!frame) frame = requestAnimationFrame(draw);
@@ -57,7 +72,11 @@ export function SignalStory() {
     function update() {
       const { top, bottom } = root.getBoundingClientRect();
       visible = bottom > 0 && top < window.innerHeight;
-      if (!visible || document.hidden) last = 0;
+      if (!visible || document.hidden) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        last = tick = samples = sampleTime = 0;
+      }
       progress = Math.min(3, Math.max(0, -top / screen.clientHeight));
       const index = Math.round(progress);
       if (current !== index) {
@@ -70,10 +89,10 @@ export function SignalStory() {
       const w = screen.clientWidth, h = screen.clientHeight;
       if (!w || !h) return;
       // Cap high-DPI work while retaining detail in the foreground sparks.
-      const scale = Math.min(devicePixelRatio, 2, Math.sqrt(budget / (w*h)));
+      const scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(pixelBudget.current / (w*h)));
       try {
         field?.resize(Math.round(w*scale), Math.round(h*scale));
-        drawn = -1;
+        dirty = true;
       } catch {
         showPosters();
       }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { classLabel, CLASS_PATTERN_NOTE } from "@/lib/class-patterns";
 
 export default function WorkspacePage() {
   const router = useRouter();
@@ -102,12 +103,13 @@ export default function WorkspacePage() {
               <strong>{error ? "Prediction unavailable" : "Waiting for an image"}</strong>
             </div>}
             {prediction && <div>
-              <strong style={{ color:"var(--accent)", fontSize:"28px" }}>Gesture {prediction.class_id}</strong>
+              <strong style={{ color:"var(--accent)", fontSize:"28px" }}>{classLabel(prediction.class_id)}</strong>
               <p>{(prediction.confidence * 100).toFixed(2)}% confidence</p>
+              <p>{CLASS_PATTERN_NOTE}</p>
               <p>Model: {prediction.model_version}</p>
               {prediction.scores.map((score, index) => (
                 <div key={index} style={{ marginTop:"8px" }}>
-                  <span>{index}: {(score * 100).toFixed(1)}%</span>
+                  <span>{classLabel(index)}: {(score * 100).toFixed(1)}%</span>
                   <div style={{ height:"6px", background:"var(--ink)", marginTop:"4px" }}>
                     <div style={{ height:"6px", width:`${score * 100}%`, background:"var(--accent)" }} />
                   </div>
@@ -124,7 +126,7 @@ export default function WorkspacePage() {
                     method:"POST",
                     headers:{ "Content-Type":"application/json", Authorization:`Bearer ${token}` },
                     body:JSON.stringify({
-                      title:`Gesture ${prediction.class_id} analysis`,
+                      title:`${classLabel(prediction.class_id)} analysis`,
                       notes:`${(prediction.confidence * 100).toFixed(2)}% confidence`,
                       prediction_id: null,
                     }),

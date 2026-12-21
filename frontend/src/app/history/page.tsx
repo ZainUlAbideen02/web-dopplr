@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { api } from "@/lib/api";
+import { classLabel } from "@/lib/class-patterns";
 
 export default function HistoryPage() {
   const router = useRouter();
@@ -76,7 +77,7 @@ export default function HistoryPage() {
         <h2>Predictions</h2>
         {items.length === 0 && <p className="page-copy">No predictions yet.</p>}
         {items.map((item) => <article className="phase-panel" key={item.id}>
-          <strong>Gesture {item.class_id}</strong>
+          <strong>{classLabel(item.class_id)}</strong>
           <p>{(item.confidence * 100).toFixed(2)}% · {item.model_version}</p>
           <small>{item.id}</small>
         </article>)}

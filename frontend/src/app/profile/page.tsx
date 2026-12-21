@@ -12,6 +12,7 @@ export default function ProfilePage() {
   const [role, setRole] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
     if (!localStorage.getItem("dopplr_token")) {
       router.replace("/login?next=/profile");
@@ -23,10 +24,12 @@ export default function ProfilePage() {
         setRole(result.data.role);
         setDisplayName(result.data.display_name ?? "");
       } else setMessage(result.detail);
+      setLoading(false);
     });
   }, [router]);
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    if (loading || !email) return;
     if (displayName.trim().length < 1 || displayName.trim().length > 80) {
       setMessage("Display name must contain 1 to 80 characters.");
       return;
@@ -49,8 +52,9 @@ export default function ProfilePage() {
           <label>Role</label>
           <input value={role} readOnly />
           <label htmlFor="display-name">Display name</label>
-          <input id="display-name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={80} />
-          <button className="button button-primary" type="submit">Save profile</button>
+          <input id="display-name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={80} disabled={loading || !email} />
+          <button className="button button-primary" type="submit" disabled={loading || !email}>Save profile</button>
+          {loading && <p role="status">Loading profile…</p>}
           {message && <p role="alert" className="page-copy">{message}</p>}
         </form>
       </main>

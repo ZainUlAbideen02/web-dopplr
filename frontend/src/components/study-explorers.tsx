@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { CLASS_PATTERNS } from "@/lib/class-patterns";
 import { ArrowRight } from "lucide-react";
 import styles from "./study.module.css";
 
@@ -77,6 +78,7 @@ export function ClassExplorer() {
         </div>
         <figcaption>
           <h3>Class {index}</h3>
+          <p><strong>Spectrogram pattern: {CLASS_PATTERNS[index]}</strong></p>
           <p>{patterns[index]}</p>
           <p className={styles.scale}>Lower contrast <i /> Higher contrast</p>
         </figcaption>

@@ -9,7 +9,7 @@ import styles from "./home.module.css";
 const questions = [
   ["What should I upload?", "Choose a PNG, JPEG or WebP spectrogram up to 5 MB. It should show a single hand gesture, with time along the horizontal axis and frequency along the vertical axis."],
   ["Do I need a microphone or camera?", "No. DOPPLR reads a saved spectrogram image. It doesn’t record live sound or video."],
-  ["What does a gesture number mean?", "Each number from 0 to 6 matches a folder in the ISAC-Gesture dataset. We keep the original numbers because the physical hand movement for each folder hasn’t been verified."],
+  ["What does a gesture number mean?", "Each number from 0 to 6 matches a folder in the ISAC-Gesture dataset. Pattern names describe the visible class-average spectrograms, not verified hand movements. The source does not establish a folder-to-movement mapping; our research page explains the evidence."],
   ["Is confidence the same as accuracy?", "Confidence is the score the model gives one prediction. In the walkthrough, class 0 gets 80.8%. Accuracy measures how often the model was right across a whole set of labeled images."],
   ["Where do my results go?", "Your prediction history records the result, time and model version. Sign in to revisit predictions, save an analysis with your own notes, or export your history as a CSV from the metrics page."],
 ];

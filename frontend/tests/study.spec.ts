@@ -28,11 +28,13 @@ test("research class gallery supports keyboard interaction and reduced motion", 
   await page.getByRole("link", {name:"Explore classes"}).click();
   const gallery = page.locator("#classes");
   await expect(gallery.getByRole("button")).toHaveCount(7);
+  const patterns = ["Upper then lower lobes", "Lower-band streak", "Shallow upper arch", "Broad upper band", "Lower then upper lobes", "Diffuse multi-patch pattern", "Upper streak then lower patch"];
   for (let i = 0; i < 7; i++) {
     const button = gallery.getByRole("button", {name:"Class " + i});
     await button.press("Enter");
     await expect(button).toHaveAttribute("aria-pressed","true");
     await expect(gallery.locator("h3")).toHaveText("Class " + i);
+    await expect(gallery.locator("figcaption")).toContainText("Spectrogram pattern: " + patterns[i]);
     const image = gallery.locator("figure img");
     await expect(image).toHaveCSS("animation-name", "none");
     await expect(image).toHaveJSProperty("naturalWidth",112);

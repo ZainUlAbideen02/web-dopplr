@@ -250,6 +250,8 @@ Do not run `scripts/create_fixture_model.py` over the real bundle: it writes a s
 
 ## Deployment and limitations
 
+Predictions retain class IDs 0–6 and add observable class-average spectrogram descriptions, such as “Upper then lower lobes.” These are **signal-pattern descriptions, not verified hand-movement names**. The source paper describes eight gestures, while the pinned repository has seven numeric gesture folders without a name mapping. Do not infer Push/Pull/Swipe labels from folder order or interpret the 96.43% class accuracy as accuracy on newly assigned movements. See [class-label evidence](docs/CLASS_LABEL_EVIDENCE.md).
+
 The deployment architecture uses Vercel for the frontend and separate Render services for FastAPI and Express reports. Configure the frontend's public API/report URLs with their HTTPS service addresses, both servers' allowed origin with the frontend origin, and reports' `FASTAPI_URL` with the backend address. Keep database credentials and the signing secret private on the backend. A frontend-only deployment cannot provide accounts, predictions or exports.
 
 `backend/scripts/cloud_bundle.py` supports private model publication/restoration: an operator publishes a trusted bundle to their own database, pins its checksum as `MODEL_BUNDLE_SHA256`, and restores it before API startup. This is separate from local setup and does not automatically populate evaluated metrics. Never share production credentials for someone else's local installation.

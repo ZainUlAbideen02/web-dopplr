@@ -15,19 +15,23 @@ export function Navbar() {
   const [admin, setAdmin] = useState(false);
 
   useEffect(() => {
+    let active = true;
     if (!localStorage.getItem("dopplr_token")) {
       queueMicrotask(() => setAuthenticated(false));
       return;
     }
     void api<{ role: string }>("/users/me").then((result) => {
+      if (!active) return;
       if (result.ok) {
         setAuthenticated(true);
         setAdmin(result.data.role === "admin");
       } else {
-        clearSession();
+        // api() clears invalid credentials on 401. A cancelled request or
+        // temporary network failure must not log out an otherwise valid user.
         setAuthenticated(false);
       }
     });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {

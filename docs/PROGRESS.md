@@ -382,3 +382,5 @@ Validation initially passed lint/build and four targeted desktop/mobile research
 The next run exposed the separate mobile-navigation failure: the trace showed a successful /users/me request followed by a failed/cancelled one and a redirect to login. Navbar had cleared the session on every API failure. Removed that unconditional clearing (the API helper still clears on 401) and ignored callbacks after unmount. No test assertion was weakened or removed.
 
 Final validation after both fixes: frontend lint/build passed and all 22 desktop/mobile browser tests passed in 57.4 seconds. Production deployment follows from this tested source; the physical gesture mapping remains unresolved and is not claimed.
+
+Deployed source 8b43d46 to the production Vercel alias, deployment dpl_2gjbkuXwbdaHfTHUPoczapYneazP (READY). Live mobile Chromium verified class 0/6 pattern descriptions, the expanded source explanation, no horizontal overflow, and workspace labels using a mocked prediction response. That final display check made no production database writes and is not a new model-accuracy measurement.

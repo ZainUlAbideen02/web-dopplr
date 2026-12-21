@@ -384,3 +384,9 @@ The next run exposed the separate mobile-navigation failure: the trace showed a 
 Final validation after both fixes: frontend lint/build passed and all 22 desktop/mobile browser tests passed in 57.4 seconds. Production deployment follows from this tested source; the physical gesture mapping remains unresolved and is not claimed.
 
 Deployed source 8b43d46 to the production Vercel alias, deployment dpl_2gjbkuXwbdaHfTHUPoczapYneazP (READY). Live mobile Chromium verified class 0/6 pattern descriptions, the expanded source explanation, no horizontal overflow, and workspace labels using a mocked prediction response. That final display check made no production database writes and is not a new model-accuracy measurement.
+
+## Demo actions beside predicted classes
+
+Added Push, Pull, Move left, Move right, Move up, Move down and Circle for classes 0–6 in order. The workspace shows the predicted ID, assigned demo action, class confidence and original average pattern. History, dashboard, saved titles and admin logs share the display helper. The research gallery identifies the assignments. Physical names remain unverified. No model or API changes.
+
+Frontend npm run lint, npm run build and npm run test:e2e passed (24 desktop/mobile tests). The new upload checks simulate all seven API outputs to verify the display mapping independently of classifier accuracy.

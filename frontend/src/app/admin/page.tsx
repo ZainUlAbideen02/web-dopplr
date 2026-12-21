@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { api } from "@/lib/api";
+import { classLabel } from "@/lib/class-patterns";
 
 export default function AdminPage() {
   const router = useRouter();
@@ -114,7 +115,7 @@ export default function AdminPage() {
         </section>
         <section className="phase-panel">
           <h2>Prediction logs</h2>
-          {predictions.map((item) => <p key={item.id}>Owner {item.owner_id} · Gesture {item.class_id} · {item.model_version}</p>)}
+          {predictions.map((item) => <p key={item.id}>Owner {item.owner_id} · {classLabel(item.class_id)} · {item.model_version}</p>)}
           <div className="pagination">
             <button className="button button-secondary" type="button" disabled={predictionPage <= 1} onClick={() => setPredictionPage((value)=>Math.max(1,value-1))}>Previous predictions</button>
             <span>Page {predictionPage} · {predictionTotal} predictions</span>

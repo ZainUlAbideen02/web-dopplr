@@ -1,5 +1,25 @@
 import { expect, test } from "@playwright/test";
 
+test("upload shows the predicted class and the corresponding demo action", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("dopplr_token", "display-test"));
+  await page.route("**/users/me", route => route.fulfill({ json: { role: "user" } }));
+  const actions = ["Push", "Pull", "Move left", "Move right", "Move up", "Move down", "Circle"];
+  let predicted = 0;
+  await page.route("**/predict", route => route.fulfill({ json: {
+    class_id: predicted, confidence: .94, model_version: "test",
+    scores: actions.map((_, id) => id === predicted ? .94 : .01),
+  } }));
+  await page.goto("/workspace");
+  const result = page.getByRole("complementary", { name: "Prediction" });
+  for (const [id, action] of actions.entries()) {
+    predicted = id;
+    await page.locator('input[type=file]').setInputFiles(`public/study/class-${id}.png`);
+    await expect(result.locator("strong")).toHaveText(`Class ${id} · ${action} (demo)`);
+  }
+  await expect(result).toContainText("94.00% class confidence");
+  await expect(result).toContainText("original hand movements are unverified");
+});
+
 test("model explorer shows every stage and links to the study", async ({ page }) => {
   await page.goto("/model");
   await page.getByRole("link", {name:"Explore layers"}).click();

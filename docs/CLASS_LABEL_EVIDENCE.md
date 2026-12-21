@@ -1,5 +1,7 @@
 # Class-label evidence
 
+The frontend also defines a demonstration mapping in `DEMO_ACTIONS`. Classes 0–6 map in order to Push, Pull, Move left, Move right, Move up, Move down and Circle. These choices illustrate how a client could use a prediction. They provide no evidence about the hand motion in the source recording.
+
 The trained model uses the seven folders `gestures/0` through `gestures/6` at dataset revision `c55df38586e887ba409e1fa24868566710bce938`. These IDs remain the authoritative labels for inference, evaluation and exports.
 
 ## What the source establishes

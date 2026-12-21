@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { classLabel, CLASS_PATTERN_NOTE } from "@/lib/class-patterns";
+import { classLabel, CLASS_PATTERNS } from "@/lib/class-patterns";
 
 export default function WorkspacePage() {
   const router = useRouter();
@@ -104,8 +104,9 @@ export default function WorkspacePage() {
             </div>}
             {prediction && <div>
               <strong style={{ color:"var(--accent)", fontSize:"28px" }}>{classLabel(prediction.class_id)}</strong>
-              <p>{(prediction.confidence * 100).toFixed(2)}% confidence</p>
-              <p>{CLASS_PATTERN_NOTE}</p>
+              <p>{(prediction.confidence * 100).toFixed(2)}% class confidence</p>
+              <p>Each class has an assigned demo action. The original hand movements are unverified.</p>
+              <p>Average pattern · {CLASS_PATTERNS[prediction.class_id]}</p>
               <p>Model: {prediction.model_version}</p>
               {prediction.scores.map((score, index) => (
                 <div key={index} style={{ marginTop:"8px" }}>
